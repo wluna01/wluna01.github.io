@@ -1,3 +1,7 @@
+<style>
+  header img[alt="Logo"] { display: none; }
+</style>
+
 <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
 # Projects
 ---
