@@ -1,0 +1,138 @@
+@font-face {
+  font-family: Fraunces;
+  src: url("fonts/fraunces.ttf") format("truetype");
+  font-display: swap;
+}
+:root {
+  --paper: #fffdf6;
+  --ink: #192f64;
+  --indigo: #20387e;
+  --red: #b82b1b;
+  --line: #768328;
+  --title: Fraunces, Georgia, serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: auto;
+  width: min(1080px, 88%);
+  background: var(--paper);
+  color: var(--ink);
+  font: 19px/1.53 Georgia, "Times New Roman", serif;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+nav, footer, .divider {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+}
+nav {
+  min-height: 83px;
+  border-bottom: 2px solid var(--indigo);
+}
+.mark { width: 48px; margin-right: auto; }
+a {
+  display: inline-block;
+  color: var(--red);
+  font: 17px/1.7 var(--title);
+  text-underline-offset: .26em;
+  text-decoration-thickness: 1px;
+}
+nav a { color: var(--indigo); text-decoration: none; }
+nav a svg { width: .65em; height: .65em; margin-left: .22em; }
+a:hover { color: #20387e; text-decoration: underline 2px; }
+a:focus-visible { outline: 2px dashed var(--red); outline-offset: 4px; }
+header, main > article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(42px, 5vw, 70px);
+}
+header { grid-template-columns: 45% 51%; gap: 4%; }
+h1, h2 {
+  color: var(--indigo);
+  font: clamp(34px, 3.5vw, 46px)/1.08 var(--title);
+  letter-spacing: -.025em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: min(5vw, 63px); }
+p { margin: .75em 0; text-wrap: pretty; }
+header p {
+  max-width: 39ch;
+  margin: 1em 0 0;
+  font-size: clamp(20px, 1.75vw, 23px);
+}
+.divider, small {
+  color: var(--red);
+  font: bold 14px/1.5 "Courier New", monospace;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+small { display: block; margin-bottom: .7rem; }
+.divider { gap: 1em; scroll-margin-top: 18px; }
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 8px;
+  background: url("images/woodland/pencil.svg") center / 100% 100% no-repeat;
+}
+.divider::after { transform: rotate(180deg); }
+main > article:first-of-type img { grid-area: 1 / 1; }
+main > article + article { border-top: 1px dashed var(--line); }
+article a { margin-right: 1.15em; }
+.archive {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3em 5%;
+  padding-block: 3em;
+}
+.archive article {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  gap: 5%;
+  align-items: center;
+  font-size: 17px;
+}
+.archive h2 { font-size: 29px; }
+.archive p { margin: .45em 0; }
+.archive small { font-size: 13px; margin-bottom: .4rem; }
+footer {
+  border-top: 2px solid var(--indigo);
+  font-size: 16px;
+  padding-block: 2.5em;
+  flex-wrap: wrap;
+  gap: 2em 6%;
+}
+footer a { margin-left: auto; }
+@media (max-width: 960px) {
+  .archive { grid-template-columns: 1fr; gap: 2em; }
+  .archive article { grid-template-columns: 20% 1fr; }
+  .archive img { max-width: 130px; justify-self: center; }
+}
+@media (max-width: 740px) {
+  body { width: min(89%, 520px); font-size: 18px; }
+  nav { gap: 4vw; min-height: 67px; }
+  nav a { font-size: clamp(14px, 4vw, 17px); }
+  .mark { width: 37px; }
+  header, main > article {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding-block: 36px;
+  }
+  h1 { font-size: min(11vw, 54px); }
+  header p { margin-top: .65em; font-size: 19px; }
+  main > article img { grid-area: 1 / 1; width: 92%; justify-self: center; }
+  .archive { padding-block: 2em; }
+  .archive article { grid-template-columns: 25% 1fr; align-items: start; }
+  .archive img { margin-top: 1.5em; }
+  .archive h2 { font-size: 25px; }
+  article a { margin-right: .8em; line-height: 2.1; }
+  footer { flex-direction: column; align-items: start; gap: 1.4em; }
+  footer a { margin: 0; }
+}
