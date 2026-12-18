@@ -4,11 +4,11 @@
   font-display: swap;
 }
 :root {
-  --paper: #fffbef;
-  --ink: #352d22;
-  --pine: #303f27;
-  --rust: #973c1c;
-  --line: #b6a782;
+  --paper: #fffdf6;
+  --ink: #192f64;
+  --indigo: #20387e;
+  --red: #b82b1b;
+  --line: #768328;
   --title: Fraunces, Georgia, serif;
 }
 * { box-sizing: border-box; }
@@ -32,20 +32,20 @@ nav, footer, .divider {
 }
 nav {
   min-height: 83px;
-  border-bottom: 3px double var(--line);
+  border-bottom: 2px solid var(--indigo);
 }
 .mark { width: 48px; margin-right: auto; }
 a {
   display: inline-block;
-  color: var(--rust);
+  color: var(--red);
   font: 17px/1.7 var(--title);
   text-underline-offset: .26em;
   text-decoration-thickness: 1px;
 }
-nav a { color: var(--pine); text-decoration: none; }
+nav a { color: var(--indigo); text-decoration: none; }
 nav a svg { width: .65em; height: .65em; margin-left: .22em; }
-a:hover { color: #753216; text-decoration: underline 2px; }
-a:focus-visible { outline: 2px dashed var(--rust); outline-offset: 4px; }
+a:hover { color: #20387e; text-decoration: underline 2px; }
+a:focus-visible { outline: 2px dashed var(--red); outline-offset: 4px; }
 header, main > article {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -55,7 +55,7 @@ header, main > article {
 }
 header { grid-template-columns: 45% 51%; gap: 4%; }
 h1, h2 {
-  color: var(--pine);
+  color: var(--indigo);
   font: clamp(34px, 3.5vw, 46px)/1.08 var(--title);
   letter-spacing: -.025em;
   margin: 0;
@@ -69,7 +69,7 @@ header p {
   font-size: clamp(20px, 1.75vw, 23px);
 }
 .divider, small {
-  color: var(--rust);
+  color: var(--red);
   font: bold 14px/1.5 "Courier New", monospace;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -79,8 +79,10 @@ small { display: block; margin-bottom: .7rem; }
 .divider::before, .divider::after {
   content: "";
   flex: 1;
-  border-top: 3px double var(--line);
+  height: 8px;
+  background: url("images/woodland/pencil.svg") center / 100% 100% no-repeat;
 }
+.divider::after { transform: rotate(180deg); }
 main > article:first-of-type img { grid-area: 1 / 1; }
 main > article + article { border-top: 1px dashed var(--line); }
 article a { margin-right: 1.15em; }
@@ -101,7 +103,7 @@ article a { margin-right: 1.15em; }
 .archive p { margin: .45em 0; }
 .archive small { font-size: 13px; margin-bottom: .4rem; }
 footer {
-  border-top: 3px double var(--line);
+  border-top: 2px solid var(--indigo);
   font-size: 16px;
   padding-block: 2.5em;
   flex-wrap: wrap;
