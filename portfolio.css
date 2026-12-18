@@ -1,15 +1,16 @@
 @font-face {
-  font-family: Fraunces;
-  src: url("fonts/fraunces.ttf") format("truetype");
+  font-family: Jost;
+  src: url("fonts/jost.ttf") format("truetype");
   font-display: swap;
+  font-weight: 100 900;
 }
 :root {
-  --paper: #fffbef;
-  --ink: #352d22;
-  --pine: #303f27;
-  --rust: #973c1c;
-  --line: #b6a782;
-  --title: Fraunces, Georgia, serif;
+  --paper: #fffcf1;
+  --ink: #0a2d3b;
+  --navy: #062e40;
+  --teal: #006863;
+  --line: #0a2d3b;
+  --title: Jost, Futura, sans-serif;
 }
 * { box-sizing: border-box; }
 body {
@@ -32,20 +33,20 @@ nav, footer, .divider {
 }
 nav {
   min-height: 83px;
-  border-bottom: 3px double var(--line);
+  border-bottom: 4px solid var(--navy);
 }
 .mark { width: 48px; margin-right: auto; }
 a {
   display: inline-block;
-  color: var(--rust);
-  font: 17px/1.7 var(--title);
+  color: var(--teal);
+  font: 650 17px/1.7 var(--title);
   text-underline-offset: .26em;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
 }
-nav a { color: var(--pine); text-decoration: none; }
+nav a { color: var(--navy); text-decoration: none; }
 nav a svg { width: .65em; height: .65em; margin-left: .22em; }
-a:hover { color: #753216; text-decoration: underline 2px; }
-a:focus-visible { outline: 2px dashed var(--rust); outline-offset: 4px; }
+a:hover { color: #b02d00; text-decoration: underline 2px; }
+a:focus-visible { outline: 2px dashed var(--teal); outline-offset: 4px; }
 header, main > article {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -55,13 +56,13 @@ header, main > article {
 }
 header { grid-template-columns: 45% 51%; gap: 4%; }
 h1, h2 {
-  color: var(--pine);
-  font: clamp(34px, 3.5vw, 46px)/1.08 var(--title);
-  letter-spacing: -.025em;
+  color: var(--navy);
+  font: 680 clamp(34px, 3.5vw, 46px)/1.08 var(--title);
+  letter-spacing: -.035em;
   margin: 0;
   text-wrap: balance;
 }
-h1 { font-size: min(5vw, 63px); }
+h1 { font-size: min(5.4vw, 68px); }
 p { margin: .75em 0; text-wrap: pretty; }
 header p {
   max-width: 39ch;
@@ -69,20 +70,30 @@ header p {
   font-size: clamp(20px, 1.75vw, 23px);
 }
 .divider, small {
-  color: var(--rust);
-  font: bold 14px/1.5 "Courier New", monospace;
-  letter-spacing: .09em;
+  color: var(--teal);
+  font: 660 14px/1.5 var(--title);
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 small { display: block; margin-bottom: .7rem; }
 .divider { gap: 1em; scroll-margin-top: 18px; }
-.divider::before, .divider::after {
+.divider { color: var(--navy); }
+.divider::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #ff5800;
+  border-radius: 50%;
+}
+h1 span { color: #ff5800; }
+small span { color: var(--navy); margin-right: .55em; }
+.divider::after {
   content: "";
   flex: 1;
-  border-top: 3px double var(--line);
+  border-top: 2px solid var(--line);
 }
 main > article:first-of-type img { grid-area: 1 / 1; }
-main > article + article { border-top: 1px dashed var(--line); }
+main > article + article { border-top: 1px solid var(--line); }
 article a { margin-right: 1.15em; }
 .archive {
   display: grid;
@@ -101,7 +112,7 @@ article a { margin-right: 1.15em; }
 .archive p { margin: .45em 0; }
 .archive small { font-size: 13px; margin-bottom: .4rem; }
 footer {
-  border-top: 3px double var(--line);
+  border-top: 2px solid var(--line);
   font-size: 16px;
   padding-block: 2.5em;
   flex-wrap: wrap;
@@ -123,7 +134,7 @@ footer a { margin-left: auto; }
     gap: 25px;
     padding-block: 36px;
   }
-  h1 { font-size: min(11vw, 54px); }
+  h1 { font-size: min(11.5vw, 58px); }
   header p { margin-top: .65em; font-size: 19px; }
   main > article img { grid-area: 1 / 1; width: 92%; justify-self: center; }
   .archive { padding-block: 2em; }
