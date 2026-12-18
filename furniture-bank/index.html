@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mapping Toronto’s furniture donations — Will Luna</title>
+    <meta name="description" content="Explore Toronto’s Furniture Bank records from 2017 to 2019. Two interactive maps compare donations and deliveries across 93 postal areas.">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css">
+    <link rel="stylesheet" href="maps.css">
+    <script src="maps.js" defer></script>
+  </head>
+  <body id="top">
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="https://kaggle.com/wluna01/furniture-bank-data-viz-for-social-good-project">Kaggle</a>
+    </nav>
+    <header>
+      <div>
+        <small>Viz for Social Good · November 2019</small>
+        <h1>Where does the furniture go?</h1>
+        <p>An armchair leaves one home and finds another. What can Toronto’s Furniture Bank records tell us about the two ends of that trip?</p>
+      </div>
+      <img src="../images/woodland/waterfront.webp" width="1152" height="576" alt="A field mouse pulls a green armchair along the waterfront, with Toronto’s CN Tower in the distance.">
+    </header>
+    <main>
+      <section aria-labelledby="activity">
+        <div class="divider">Map one · Activity</div>
+        <div class="story">
+          <h2 id="activity">Who gives and who receives?</h2>
+          <p>One postal area stands out in the Furniture Bank records. <strong>M5A</strong>, just east of downtown, had 3,256 entries. But 2,489 of those were deliveries. Count just the donation rows and the busiest area moves across town to <strong>M9A</strong>, in Etobicoke.</p>
+          <p>Each patch on the map represents the first three characters of a postal code. Try switching from all records to donations, then deliveries.</p>
+        </div>
+        <figure id="counts" aria-labelledby="activity">
+          <figcaption>Toronto · 2017–2019</figcaption>
+          <div class="atlas"></div>
+          <p class="note">The map includes 85,624 rows in 93 postal areas. One row can cover several items, and a household can appear more than once.</p>
+        </figure>
+      </section>
+      <section aria-labelledby="money">
+        <div class="divider">Map two · Value</div>
+        <div class="story">
+          <h2 id="money">What changes when we count dollars?</h2>
+          <p>Only two donation rows separate <strong>M9A</strong> and <strong>M6S</strong> in the west end. By value, the gap widens. After filtering unusually large totals, the donations in M6S add up to $182,300, compared with $120,350 in M9A.</p>
+          <p>Here, the size of each circle shows the recorded value of furniture. Green marks donations and rust marks deliveries. The green circle sits on the left of each pair.</p>
+        </div>
+        <figure id="values" aria-labelledby="money">
+          <figcaption>Toronto · Canadian dollars</figcaption>
+          <div class="atlas"></div>
+          <p class="note">Circle area scales with the filtered total. The dots sit inside or beside their postal area so individual addresses stay private. A zero means there was no recorded value left to plot.</p>
+        </figure>
+      </section>
+      <noscript><p>Enable JavaScript to explore the maps, or <a href="areas.csv">download all 93 areas as a CSV</a>.</p></noscript>
+      <div class="story closing">
+        <h2>How far did the chair travel?</h2>
+        <p>That was one of my original questions. The records tell us where people gave furniture and where Furniture Bank delivered it. They don’t link a particular pickup to a particular delivery. And without population counts, we can’t tell which area gave the most per resident. To trace our armchair’s trip, we’d need an item ID that followed it from door to door.</p>
+        <details>
+          <summary>How I made the maps</summary>
+          <p>I used the <a href="https://www.kaggle.com/datasets/wluna01/furniture-bank">Furniture Bank files</a> from the 2019 <a href="https://www.vizforsocialgood.com/">Viz for Social Good</a> project. The Toronto rows run from February 2017 to August 2019. I kept rows whose mailing city was Toronto, standardized postal codes and joined them to the Ontario coordinate file.</p>
+          <p><strong>Activity.</strong> Of 91,769 Toronto rows, 85,543 matched at least one postal code. Some codes appear more than once in the lookup. I kept those repeated matches as the notebook does, producing 86,891 joined rows. I counted both types and kept areas with at least 100 rows. The maps use the three-character postal prefix, known as a forward sortation area (FSA).</p>
+          <p><strong>Value.</strong> I summed the tax receipt value by full postal code and type before the join. Of 7,198 matched totals, 7,126 fell below the 99th percentile ($9,155.30). I summed the remaining values by postal area and displayed the same 93 areas as the first map. This edition groups the original dots and reports the dollar value directly. The original tooltip used the plotted dot size, which was the value divided by 450. These totals describe the filtered sample. They don’t measure all the furniture that changed hands.</p>
+          <p>Adapted from <a href="https://www.arcgis.com/home/item.html?id=8c6c41922d4145d9a8e5b7cd3ad57bd7">Statistics Canada’s 2016 Census Forward Sortation Area Boundary File</a>, via Esri Canada, under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. Boundaries are simplified for display. This adaptation does not constitute an endorsement by Statistics Canada.</p>
+        </details>
+        <div class="resources">
+          <a href="areas.csv" download>Download the data (CSV)</a>
+          <a href="https://www.kaggle.com/code/wluna01/furniture-bank-data-viz-for-social-good-project">Original notebook</a>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <a href="../#mapping-furniture-donations-in-greater-toronto">← All projects</a>
+      <a href="../grale/">Next · GRALE →</a>
+    </footer>
+  </body>
+</html>
