@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GRALE · Which word should a reader see next? — Will Luna</title>
+    <meta name="description" content="In the opening lines of Alice’s Adventures in Wonderland, Alice peeps into a book. In the adapted version, the rabbit takes a peep at her. That second peep is a vocabulary lesson.">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css">
+    <link rel="stylesheet" href="../story.css">
+    <script src="explore.js" defer></script>
+  </head>
+  <body id="top">
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <header>
+      <div>
+        <small>GRALE · Adaptive reading</small>
+        <h1>Which word should a reader see next?</h1>
+        <p>In the opening lines of Alice’s Adventures in Wonderland, Alice peeps into a book. In the adapted version, the rabbit takes a peep at her. That second peep is a vocabulary lesson.</p>
+      </div>
+      <img src="../images/woodland/reading.webp" width="1024" height="524" alt="A bluebird brings a flashcard to a mouse reading on a stack of books.">
+    </header>
+    <main>
+      <div class="divider">One · A second encounter</div>
+<p>Imagine you’re reading in a second language. You look up <em>peeped</em> and carry on. If the word turns up again in a month, will you remember it? In GRALE, the next part of the story can give you another chance much sooner.</p>
+<figure>
+  <figcaption>At the riverbank</figcaption>
+  <blockquote>Once or twice she had <mark>peeped</mark> into the book her sister was reading, but it had no pictures or conversations in it…</blockquote>
+  <p class="note"><strong>Peep</strong> · to take a quick look. Compare the next paragraph in the two versions.</p>
+  <div class="choices" role="group" aria-label="Choose a passage">
+    <button aria-pressed="false">Carroll’s original</button>
+    <button aria-pressed="true">GRALE’s rewrite</button>
+  </div>
+  <div aria-live="polite">
+    <blockquote hidden>So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.</blockquote>
+    <blockquote>Alice was thinking to herself, but it was hard because she was tired and the hot day made her feel sleepy. She was thinking about making a picture with flowers. She was wondering if it was worth getting up to pick the flowers. Just then, a White Rabbit with pink eyes came running by and took a quick <mark>peep</mark> at her.</blockquote>
+  </div>
+  <p class="note">Recorded example from the paper, appendix 10.3. The rewrite is saved here so you can compare the exact wording.</p>
+</figure>
+<h2>What did the reader gain?</h2>
+<p>The rewrite breaks one long sentence into four. It also makes a new little scene. In Carroll’s text the rabbit runs past. In the rewrite it looks back. That gesture gives the reader a second encounter with <em>peep</em>, but it also changes the story. Even the daisy-chain has turned into a picture.</p>
+<div class="divider">Two · Behind the page</div>
+<h2>A dictionary that remembers</h2>
+<p>GRALE stands for Graded Reading through an Adaptive Language Environment. I built it for English speakers learning Spanish and Spanish speakers learning English. Each lookup serves two purposes. It returns a definition now and creates a flashcard for later.</p>
+<ol>
+  <li><strong>Record a lookup.</strong> Stanza finds the dictionary form of a clicked word. A bilingual dictionary supplies the definition. The app treats words the reader passed over as familiar.</li>
+  <li><strong>Choose the next word.</strong> The English query selects the earliest overdue card. It takes up to ten words whose next reviews are more than 90 days away as examples of the reader’s vocabulary.</li>
+  <li><strong>Turn the page.</strong> The query finds the next story segment. If a review is due, it asks a language model to simplify the text, requesting the review word if it isn’t already there. With no review due, the query returns the original text.</li>
+</ol>
+<p>The reader runs in Streamlit. Snowflake stores the texts and flashcards, Cortex handles the rewrite, and Google Cloud’s Neural2 voices provide optional audio.</p>
+<details><summary>Read the full English passage query</summary><pre tabindex="0"><code>WITH
+    
+review_word AS (
+
+    SELECT word
+    FROM educational_technology.mvp_project.flashcards
+    WHERE user_name = &#x27;{user_name}&#x27;
+        AND next_review_scheduled_at_utc &lt;= current_timestamp() -- new
+    ORDER BY next_review_scheduled_at_utc ASC
+    LIMIT 1
+
+),
+
+known_words AS (
+
+    SELECT word
+    FROM educational_technology.mvp_project.flashcards
+    WHERE user_name = &#x27;{user_name}&#x27;
+        -- review being at least three months out as proxy for knowing the word -- new
+        AND next_review_scheduled_at_utc &gt; dateadd(day, 90, current_date()) -- new
+    ORDER BY
+        next_review_scheduled_at_utc DESC,
+        --and using word length as proxy for complexity -- new
+        LENGTH(word) DESC
+    LIMIT 10
+
+),
+
+num_story_segments_read AS (
+
+    SELECT max(story_segment_number) AS num_preexisting_segments
+    FROM educational_technology.mvp_project.user_story_segments
+    WHERE user_name = &#x27;{user_name}&#x27;
+        AND story_name = &#x27;{story_name}&#x27;
+
+),
+
+original_story_segment AS (
+
+    SELECT story_segment_text
+    FROM educational_technology.mvp_project.original_story_segments
+    WHERE story_segment_number = (SELECT num_preexisting_segments FROM num_story_segments_read) + 1
+        AND story_name = &#x27;{story_name}&#x27;
+
+),
+
+combined AS (
+
+    SELECT
+        original_story_segment.story_segment_text,
+        (SELECT word FROM review_word) AS review_word,
+        (SELECT array_agg(word) FROM known_words) AS known_words
+    FROM original_story_segment
+    
+),
+
+rewritten AS (
+
+    SELECT
+        story_segment_text,
+        review_word,
+        &#x27;Please rewrite a story excerpt to fulfill these criteria: &#x27; AS intro_instruction,
+        concat(
+            &#x27;1. Simplify the excerpt to be easily read by someone who is reading in their second language. &#x27;,
+            &#x27;To give you a sense of how much the excerpt needs to be simplified, these words represent the upper limit of the student&#x27;&#x27;s vocabulary: &#x27;,
+            array_to_string(known_words, &#x27;, &#x27;)
+        ) AS simplification_instruction,
+        concat(
+            &#x27; 2. Include the following word in the excerpt: &#x27;,
+            review_word
+        ) AS review_instruction,
+        &#x27;. Do not preface your response in any way, only include the rewritten excerpt. Please preserve as much of the original language and narrative as possible. The excerpt is: &#x27; as concluding_instruction,
+        iff(
+            contains(story_segment_text, review_word), -- if review word isn&#x27;t already in the excerpt
+            concat(
+                intro_instruction,
+                simplification_instruction,
+                concluding_instruction,
+                story_segment_text
+            ),
+            concat(
+                intro_instruction,
+                simplification_instruction,
+                review_instruction, -- include instructions to add it
+                concluding_instruction,
+                story_segment_text
+            )
+        ) AS prompt,
+        iff(
+            review_word IS NULL, -- if student has no reviews
+            story_segment_text, -- they are capable of reading original text
+            snowflake.cortex.complete(&#x27;llama3-70b&#x27;, prompt)
+        ) AS next_story_segment
+    FROM combined
+
+),
+
+final AS (
+
+    SELECT
+        &#x27;{user_name}&#x27; AS user_name,
+        &#x27;{story_name}&#x27; AS story_name,
+        rewritten.next_story_segment AS story_segment_text,
+        ((SELECT num_preexisting_segments FROM num_story_segments_read) + 1) AS story_segment_number
+    FROM rewritten
+
+)
+
+SELECT * FROM final</code></pre></details>
+<div class="divider">Three · Reading together</div>
+<h2>Three readers tried it</h2>
+<p>Three native English speakers with different levels of Spanish described their experience as they read the opening of <em>The Shadow of the Wind</em>. The beginner found even the simplified version hard to follow. Both intermediate readers liked meeting unfamiliar words again and wanted separate flashcard practice.</p>
+<p>All three noticed the wait for definitions and new text. The dictionary sometimes gave the most common meaning of a word when the sentence called for another one. And a reader who skips over a difficult word can accidentally teach the app that they already know it.</p>
+<p>These sessions tested the experience. To measure learning, I proposed giving three groups the same reading time with original stories, fixed graded readers or GRALE, then testing comprehension and vocabulary before and after. Whether personalization improves retention remains an open question.</p>
+      <div class="divider" id="sources">Original work</div>
+      <div class="resources">
+        <a href="https://github.com/wluna01/cs6460-omscs-project/blob/main/sql_queries/next_story_segment_query__english.sql">Original query</a>
+        <a href="https://drive.google.com/file/d/16rHhlAIqstzMVWWifH1ATFwNGtC3VnT1/view?usp=sharing">Paper (PDF)</a>
+        <a href="https://github.com/wluna01/cs6460-omscs-project/tree/main?tab=readme-ov-file#grale">Project code</a>
+        
+      </div>
+    </main>
+    <footer>
+      <a href="../#grale---graded-reading-through-an-adaptive-language-environment">← All projects</a>
+      <a href="../snowflake/">Next · Snowflake →</a>
+    </footer>
+  </body>
+</html>

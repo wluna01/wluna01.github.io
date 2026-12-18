@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Snowflake · The missing year in a customer’s history — Will Luna</title>
+    <meta name="description" content="A customer spends $80, skips a year, then spends $120. Did the business grow by $40, or win back $120?">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css">
+    <link rel="stylesheet" href="../story.css">
+    <script src="explore.js" defer></script>
+  </head>
+  <body id="top">
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <header>
+      <div>
+        <small>Snowflake · Anaconda webinar</small>
+        <h1>The missing year in a customer’s history</h1>
+        <p>A customer spends $80, skips a year, then spends $120. Did the business grow by $40, or win back $120?</p>
+      </div>
+      <img src="../images/woodland/market.webp" width="1024" height="504" alt="A squirrel at a market stall stands behind a conspicuously empty crate.">
+    </header>
+    <main>
+      <div class="divider">One · Growth accounting</div>
+<p>A table of orders has a blind spot. When the customer stays home, the database has no order to record. Look back one row and you can jump straight over a year.</p>
+<figure>
+  <figcaption>Three years at the fruit stand</figcaption>
+  <p class="note">Change the amount spent in the middle year. Toggle the calendar to see what the previous row means.</p>
+  <label for="spend">Year two · <output id="amount" for="spend">$0</output></label>
+  <input id="spend" type="range" min="0" max="200" step="10" value="0">
+  <div class="choices" role="group" aria-label="Rows to include"><button aria-pressed="false">Orders only</button><button aria-pressed="true">Every year</button></div>
+  <table>
+    <thead><tr><th>Year</th><th>Spent</th><th>Category</th><th>Change</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="explanation" aria-live="polite"></p>
+  <p class="note">An illustrative customer. This calculator applies the notebook’s category rules locally.</p>
+</figure>
+<h2>Put the quiet years back</h2>
+<p>With only two orders, a SQL <code>LAG</code> function sees $80 followed by $120. That looks like an expansion. Add the missing zero and the same history shows a loss of $80 followed by a return worth $120. The net change across both years is still $40.</p>
+<p>In the webinar notebook, I combined generated purchases with Snowflake’s TPC-H sample orders. I grouped purchases by customer and year, pivoted the data into a grid, filled empty cells with zero and turned the grid back into rows.</p>
+<details><summary>The pivot and the melt</summary><pre tabindex="0"><code>annual_customer_orders_df = annual_customer_orders.to_pandas()
+
+#pivot data to add row for each id:year with no revenue
+result = annual_customer_orders_df.pivot_table(
+    index=&#x27;ID&#x27;,
+    columns=&#x27;ORDER_YEAR&#x27;, 
+    values=&#x27;TOTAL&#x27;,
+    fill_value=0
+).reset_index().melt(
+    id_vars=&#x27;ID&#x27;,
+    var_name=&#x27;ORDER_YEAR&#x27;,
+    value_name=&#x27;TOTAL&#x27;
+)
+
+# save the dataframe as table for SQL querying 
+df = session.create_dataframe(result)
+df.write.mode(&quot;overwrite&quot;).save_as_table(&quot;annual_customer_orders&quot;, table_type=&quot;temporary&quot;)</code></pre></details>
+<p>Now each row has a real previous year. A running total separates a first purchase from a return. For customers who spend in both years, the sign of the difference distinguishes expansion, contraction and retention. The notebook adds up these changes by category, leaving out the first and last years of the sample.</p>
+<details><summary>The SQL that labels each customer</summary><pre tabindex="0"><code>with windowed as (
+    
+    select
+        *,
+        sum(total) over(partition by id order by order_year asc) as lifetime_spend,
+        coalesce(lag(total) over(partition by id order by order_year asc), 0) as previous_year_total,
+    from annual_customer_orders
+
+)
+
+select *,
+  case
+    when total = previous_year_total and total &gt; 0 then &#x27;retained&#x27;
+    when total &gt; 0 and previous_year_total = 0 and lifetime_spend = total then &#x27;new&#x27;
+    when total = 0 and previous_year_total &gt; 0 then &#x27;churned&#x27;
+    when total &gt; previous_year_total and previous_year_total &gt; 0 then &#x27;expanded&#x27;
+    when total &lt; previous_year_total and previous_year_total &gt; 0 then &#x27;contracted&#x27;
+    when total &gt; 0 and previous_year_total = 0 and lifetime_spend &gt; total then &#x27;resurrected&#x27;
+  else &#x27;irrelevant&#x27; end as category,
+  case category
+    when &#x27;retained&#x27; then 0
+    when &#x27;new&#x27; then total
+    when &#x27;churned&#x27; then (-1 * previous_year_total)
+    when &#x27;expanded&#x27; then total - previous_year_total
+    when &#x27;contracted&#x27; then (-1 * (previous_year_total - total))
+    when &#x27;resurrected&#x27; then total
+  else 0 end as net_change
+from windowed
+order by id, order_year</code></pre></details>
+<details><summary>Setup, orders and annual totals</summary><details><summary>Session creation</summary><pre tabindex="0"><code>from snowflake.snowpark.context import get_active_session
+session = get_active_session()
+
+import logging
+logging.getLogger(&quot;cmdstanpy&quot;).setLevel(logging.WARNING)
+import warnings
+warnings.filterwarnings(&#x27;ignore&#x27;, category=FutureWarning)</code></pre></details>
+<details><summary>Orders sample</summary><pre tabindex="0"><code>select
+    o_custkey,
+    o_orderdate,
+    o_totalprice
+from SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.ORDERS
+limit 10</code></pre></details>
+<details><summary>Generate synthetic data</summary><pre tabindex="0"><code>import numpy as np
+from datetime import datetime, timedelta
+import pandas as pd
+
+class OrderGenerator:
+    def __init__(
+        self,
+        # Basic parameters
+        start_date=&#x27;1992-01-01&#x27;,
+        end_date=&#x27;1998-12-31&#x27;,
+        target_daily_total=100_000_000,
+        target_daily_orders=500,
+        
+        # Trend parameters
+        annual_growth_rate=0.15,        # 15% annual growth
+        order_value_growth_rate=0.05,   # 5% annual growth in order values
+        
+        # Seasonal parameters
+        holiday_peak_day=350,           # Peak shopping day (Dec 16)
+        holiday_effect_magnitude=1.0,   # Strength of holiday effect
+        seasonal_baseline=0.8,          # Minimum seasonal multiplier
+        seasonal_spread=1000,           # Controls how spread out the holiday effect is
+        
+        # Weekly parameters
+        weekend_dip=0.85,              # Weekend order multiplier
+        weekday_boost=1.1,             # Weekday order multiplier
+        
+        # Value distribution parameters
+        pareto_shape=2.0,              # Shape parameter for order values
+        min_value_factor=0.3,          # Minimum order value as fraction of average
+        value_noise_stddev=0.15,       # Standard deviation for order value noise
+        
+        # Random seed for reproducibility
+        random_seed=None
+    ):
+        self.start_date = pd.to_datetime(start_date)
+        self.end_date = pd.to_datetime(end_date)
+        self.target_daily_total = target_daily_total
+        self.target_daily_orders = target_daily_orders
+        
+        # Store all other parameters
+        self.annual_growth_rate = annual_growth_rate
+        self.order_value_growth_rate = order_value_growth_rate
+        self.holiday_peak_day = holiday_peak_day
+        self.holiday_effect_magnitude = holiday_effect_magnitude
+        self.seasonal_baseline = seasonal_baseline
+        self.seasonal_spread = seasonal_spread
+        self.weekend_dip = weekend_dip
+        self.weekday_boost = weekday_boost
+        self.pareto_shape = pareto_shape
+        self.min_value_factor = min_value_factor
+        self.value_noise_stddev = value_noise_stddev
+        
+        # Derived parameters
+        self.avg_order_value = target_daily_total / target_daily_orders
+        self.min_order_value = self.avg_order_value * self.min_value_factor
+        
+        if random_seed is not None:
+            np.random.seed(random_seed)
+    
+    def seasonal_effect(self, day_of_year):
+        &quot;&quot;&quot;Stronger effect during holiday season&quot;&quot;&quot;
+        holiday_effect = np.exp(
+            -((day_of_year - self.holiday_peak_day) ** 2) / 
+            self.seasonal_spread
+        ) * self.holiday_effect_magnitude
+        return np.maximum(self.seasonal_baseline + holiday_effect, 0)
+    
+    def weekly_effect(self, day_of_week):
+        &quot;&quot;&quot;Weekend dips in orders&quot;&quot;&quot;
+        return self.weekend_dip if day_of_week in [5, 6] else self.weekday_boost
+    
+    def trend_effect(self, years_passed):
+        &quot;&quot;&quot;Long-term growth trend&quot;&quot;&quot;
+        return np.power(1 + self.annual_growth_rate, years_passed)
+    
+    def generate_order_value(self, years_passed):
+        &quot;&quot;&quot;Generate order values following a Pareto distribution&quot;&quot;&quot;
+        u = np.random.random()
+        value = self.min_order_value / np.power(1 - u, 1/self.pareto_shape)
+        value = value * np.power(1 + self.order_value_growth_rate, years_passed)
+        noise = np.random.normal(1, self.value_noise_stddev)
+        return round(value * noise)
+    
+    def generate_clerk(self):
+        &quot;&quot;&quot;Generate clerk IDs matching TPCH format&quot;&quot;&quot;
+        clerk_id = np.random.randint(1000)
+        return f&quot;Clerk#{clerk_id:09d}&quot;
+    
+    def generate_customer(self, num_customers=149999):
+        &quot;&quot;&quot;Generate customer IDs matching TPCH format&quot;&quot;&quot;
+        return np.random.randint(num_customers)
+    
+    def generate_orders(self):
+        &quot;&quot;&quot;Generate supplementary orders with realistic patterns&quot;&quot;&quot;
+        orders = []
+        current_date = self.start_date
+        
+        while current_date &lt;= self.end_date:
+            day_of_year = current_date.dayofyear
+            years_passed = (current_date - self.start_date).days / 365
+            
+            seasonal = self.seasonal_effect(day_of_year)
+            weekly = self.weekly_effect(current_date.weekday())
+            trend = self.trend_effect(years_passed)
+            
+            target_orders = round(
+                self.target_daily_orders * 
+                seasonal * weekly * trend
+            )
+            
+            for _ in range(target_orders):
+                order = {
+                    &#x27;o_orderdate&#x27;: current_date,
+                    &#x27;o_totalprice&#x27;: self.generate_order_value(years_passed),
+                    &#x27;o_orderstatus&#x27;: &#x27;O&#x27;,
+                    &#x27;o_clerk&#x27;: self.generate_clerk(),
+                    &#x27;o_custkey&#x27;: self.generate_customer()
+                }
+                orders.append(order)
+            
+            current_date += timedelta(days=1)
+        
+        df = pd.DataFrame(orders)
+        df = df.sort_values(&#x27;o_orderdate&#x27;)
+        df[&#x27;o_orderkey&#x27;] = range(len(df))
+        df[&#x27;o_orderkey&#x27;] = df[&#x27;o_orderkey&#x27;] + 1_500_000  # Offset to avoid conflicts
+        
+        return df
+
+def generate_and_save_synthetic_data():
+    &quot;&quot;&quot;Generate orders and save to CSV&quot;&quot;&quot;
+    # Example: Generate 2 years of data with pronounced patterns
+    params = {
+        &#x27;start_date&#x27;: &#x27;1992-01-01&#x27;,
+        &#x27;end_date&#x27;: &#x27;1998-08-02&#x27;,
+        &#x27;target_daily_total&#x27;: 100_000_000,
+        &#x27;target_daily_orders&#x27;: 500,
+        &#x27;holiday_effect_magnitude&#x27;: 1.2,
+        &#x27;weekend_dip&#x27;: 0.8,
+        &#x27;annual_growth_rate&#x27;: 0.15,
+        &#x27;value_noise_stddev&#x27;: 0.15
+    }
+    
+    generator = OrderGenerator(**params)
+    df = generator.generate_orders()
+    #save the synthetic data to a temporary table
+    filename = &#x27;synthetic_orders&#x27;
+    df.to_csv(filename + &#x27;.csv&#x27;, index=False)
+    print(f&quot;Orders saved to CSV {filename}.csv&quot;)
+    csv_df = pd.read_csv(filename + &#x27;.csv&#x27;)
+    csv_df[&#x27;o_orderdate&#x27;] = pd.to_datetime(df[&#x27;o_orderdate&#x27;])
+    table_df = session.create_dataframe(csv_df)
+    table_df.write.mode(&quot;overwrite&quot;).save_as_table(filename, table_type=&quot;temporary&quot;)
+    print(f&quot;Order saved to temporary table {filename}&quot;)
+    return
+
+# Generate and save orders
+generate_and_save_synthetic_data()</code></pre></details>
+<details><summary>Orders</summary><pre tabindex="0"><code>with synthetic as (
+
+    select
+        &quot;o_custkey&quot; as id,
+        to_date(&quot;o_orderdate&quot;) as o_orderdate,
+        CAST(&quot;o_totalprice&quot; AS NUMERIC) as o_totalprice
+    from synthetic_orders
+    --SAMPLE (1000000 rows)
+
+),
+
+
+original as (
+    
+    select
+        o_custkey as id,
+        o_orderdate,
+        o_totalprice
+    from SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.ORDERS
+    --SAMPLE (1000000 rows)
+
+)
+
+select * from synthetic
+union all 
+select * from original</code></pre></details>
+<details><summary>Annual customer orders</summary><pre tabindex="0"><code>select
+    id,
+    date_trunc(year, o_orderdate) as order_year,
+    sum(o_totalprice) as total
+from {{ orders }}
+group by all
+order by id, order_year</code></pre></details><details><summary>Sample annual customer orders</summary><pre tabindex="0"><code>select * from annual_customer_orders
+order by id, order_year
+limit 25</code></pre></details><details><summary>Annual growth labels</summary><pre tabindex="0"><code>with final as (
+
+select
+    date_part(year, order_year) as order_year,
+    category,
+    round(sum(total)) as total,
+    round(sum(net_change)) as net_change
+from {{ labeled_annual_customer_orders }}
+group by all
+
+)
+
+select * from final
+-- exclude first and last years
+where order_year not in (1992, 1998)</code></pre></details>
+<details><summary>Visualize growth framework</summary><pre tabindex="0"><code>import streamlit as st
+st.bar_chart(annual_growth_labels, x=&#x27;ORDER_YEAR&#x27;, y=&#x27;NET_CHANGE&#x27;, color=&#x27;CATEGORY&#x27;, height=750)</code></pre></details>
+<details><summary>Download growth accounting csv</summary><pre tabindex="0"><code>df = labeled_annual_customer_orders.to_pandas()
+button_csv = df.to_csv().encode(&quot;utf-8&quot;)
+st.download_button(label=&quot;Download&quot;, data=button_csv, file_name=&quot;growth_accounting.csv&quot;, mime=&quot;text/csv&quot;)</code></pre></details></details>
+<div class="divider">Two · Forecasting</div>
+<h2>What might tomorrow look like?</h2>
+<p>For a forecast the useful unit changes from a customer-year to a day. The generator builds in holiday effects, a weekend dip and annual growth. The analysis sums daily revenue and renames the date and revenue fields <code>ds</code> and <code>y</code> for Prophet.</p>
+<p>The model projects 365 days ahead. The component plot separates the longer trend from recurring patterns. Because the input includes simulated orders, a pattern in this exercise may reflect a choice in the generator.</p>
+<details><summary>Daily order data</summary><pre tabindex="0"><code>select
+    date_trunc(day, o_orderdate) as order_date,
+    sum(o_totalprice) as sum_revenue,
+    count(*) as num_orders
+from {{ orders }}
+group by 1
+order by order_date asc</code></pre></details>
+<details><summary>Prophet data preparation</summary><pre tabindex="0"><code>from prophet import Prophet
+from prophet.plot import plot_plotly, plot_components_plotly
+
+df = daily_order_data.to_pandas()
+prophet_df = df.rename(columns={&#x27;ORDER_DATE&#x27;: &#x27;ds&#x27;, &#x27;SUM_REVENUE&#x27;: &#x27;y&#x27;})
+st.line_chart(prophet_df, x=&#x27;ds&#x27;, y=&#x27;y&#x27;)</code></pre></details>
+<details><summary>Project future daily sales</summary><pre tabindex="0"><code>m = Prophet()
+try:
+    m.fit(prophet_df)
+except Exception as err:
+    print(Exception, err)
+
+future = m.make_future_dataframe(periods=365)
+forecast = m.predict(future)
+fig1 = m.plot(forecast)</code></pre></details>
+<details><summary>Inspect forecasting components</summary><pre tabindex="0"><code>fig2 = m.plot_components(forecast)</code></pre></details>
+<details><summary>Simplify forecast visualization</summary><pre tabindex="0"><code>df = pd.DataFrame({
+    &#x27;ds&#x27;: forecast[&#x27;ds&#x27;],
+    &#x27;y&#x27;: m.history[&#x27;y&#x27;],
+    # Only show yhat for future dates
+    &#x27;yhat&#x27;: np.where(forecast[&#x27;ds&#x27;] &gt; m.history[&#x27;ds&#x27;].max(), forecast[&#x27;yhat&#x27;], np.nan)
+})
+
+st.line_chart(df, x=&#x27;ds&#x27;, y=[&#x27;y&#x27;, &#x27;yhat&#x27;])</code></pre></details>
+<div class="divider">Three · Segmentation</div>
+<h2>Who might attend the webinar?</h2>
+<p>The final exercise starts with a sample of company names. Python retrieves Wikipedia descriptions and writes them to a temporary Snowflake table. Cortex assigns three labels to each description, covering industry, geography and likely interest in a webinar about data tools.</p>
+<p>Industry and headquarters can be checked against company records. Interest is a hypothesis. I’d compare the predictions with actual registrations before using that label to decide whom to invite.</p>
+<details><summary>Sample company data</summary><pre tabindex="0"><code>select *
+from ADHOC_ANALYSIS.USER_UPLOADS.SP500_COMPANY_LIST
+limit 20</code></pre></details>
+<details><summary>Construct api request</summary><pre tabindex="0"><code>import requests
+
+def get_wiki_extract(title):
+    # Base URL for Wikipedia&#x27;s API
+    url = &quot;https://en.wikipedia.org/w/api.php&quot;
+    
+    # Parameters for the API request
+    params = {
+        &quot;action&quot;: &quot;query&quot;,
+        &quot;format&quot;: &quot;json&quot;,
+        &quot;titles&quot;: title,
+        &quot;prop&quot;: &quot;extracts&quot;,
+        &quot;exintro&quot;: True,  # Only get the intro section
+        &quot;explaintext&quot;: True,  # Get plain text instead of HTML
+    }
+    
+    # Make the request
+    response = requests.get(url, params=params)
+    
+    # Check if request was successful
+    if response.status_code == 200:
+        data = response.json()
+        # Navigate through the JSON response to get the extract
+        pages = data[&quot;query&quot;][&quot;pages&quot;]
+        # Get the first (and only) page&#x27;s extract
+        page = list(pages.values())[0]
+        return page.get(&quot;extract&quot;, &quot;No extract available&quot;)
+    else:
+        return f&quot;Error: {response.status_code}&quot;</code></pre></details>
+<details><summary>Extract wikipedia descriptions</summary><pre tabindex="0"><code>df = sample_company_data.to_pandas()
+company_names = df[&#x27;NAME&#x27;].tolist()
+csv_list = []
+
+print(&quot;extracting descriptions&quot;)
+
+for name in company_names:
+    try:
+        extract = get_wiki_extract(name.replace(&quot; &quot;, &quot;_&quot;))
+        print(f&#x27;extracted description of {name} from Wikipedia&#x27;)
+    except Exception as e:
+        print(f&quot;Error getting Wikipedia extract for {name}: {str(e)}&quot;)
+        extract = &quot;None available&quot;
+        
+    csv_list.append((name, extract))
+
+print(&quot;finished extracting descriptions&quot;)
+
+# save the dataframe as table for SQL querying 
+df = pd.DataFrame(csv_list, columns=[&#x27;name&#x27;, &#x27;description&#x27;])
+df = session.create_dataframe(df)
+df.write.mode(&quot;overwrite&quot;).save_as_table(&quot;prospects&quot;, table_type=&quot;temporary&quot;)</code></pre></details>
+<details><summary>Display wikipedia descriptions</summary><pre tabindex="0"><code>select &quot;name&quot;, &quot;description&quot; from prospects</code></pre></details>
+<details><summary>Categorize descriptions with llm</summary><pre tabindex="0"><code>select
+    &quot;name&quot;,
+    snowflake.cortex.classify_text(
+        &quot;description&quot;,
+        [&#x27;extremely likely&#x27;, &#x27;somewhat likely&#x27;, &#x27;unlikely&#x27;],
+        {
+            &#x27;task_description&#x27;: &#x27;Return the likelihood that this company would be interested in attending a webinar showcasing the GTM utility of Snowflake Notebooks and Anaconda Python Packages.&#x27;
+        }
+    ):label::STRING as persona_likelihood,
+    snowflake.cortex.classify_text(
+        &quot;description&quot;,
+        [&#x27;healthcare&#x27;, &#x27;finance&#x27;, &#x27;retail&#x27;, &#x27;technology&#x27;, &#x27;communication&#x27;, &#x27;other&#x27;],
+        {
+            &#x27;task_description&#x27;: &#x27;Return the most likely industry of the company based on this description.&#x27;
+        }
+    ):label::STRING as industry,
+    snowflake.cortex.classify_text(
+        &quot;description&quot;,
+        [&#x27;California&#x27;, &#x27;South&#x27;, &#x27;Northeast&#x27;, &#x27;Midatlantic&#x27;, &#x27;Midwest&#x27;, &#x27;Pacific Northwest&#x27;, &#x27;Outsite the US&#x27;],
+        {
+            &#x27;task_description&#x27;: &#x27;Return the most likely region the company is headquartered in based on this description.&#x27;
+        }
+    ):label::STRING as region,
+    &quot;description&quot;
+from prospects
+where &quot;description&quot; is not null and &quot;description&quot; != &#x27;&#x27;
+limit 10</code></pre></details>
+<p class="note">Code cells adapted for HTML from Snowflake Labs’ sf-samples notebook under the <a href="LICENSE.txt">Apache License 2.0</a>. Running them requires a Snowflake session, access to the referenced tables and services, and the Python packages used in the webinar.</p>
+      <div class="divider" id="sources">Original work</div>
+      <div class="resources">
+        <a href="https://github.com/Snowflake-Labs/sf-samples/blob/main/samples/notebooks/anaconda_webinar/anaconda_webinar_notebook.ipynb">Original notebook</a>
+        <a href="https://drive.google.com/file/d/1UsG7KTrmrV3roWW57z3CoKivohnhV1w_/view?usp=sharing">Webinar recording</a>
+        
+      </div>
+    </main>
+    <footer>
+      <a href="../#snowflake-notebooks-webinar">← All projects</a>
+      <a href="../icd-9/">Next · Predicting ICD-9 codes →</a>
+    </footer>
+  </body>
+</html>
