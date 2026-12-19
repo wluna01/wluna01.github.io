@@ -1,15 +1,10 @@
-@font-face {
-  font-family: Fraunces;
-  src: url("fonts/fraunces.ttf") format("truetype");
-  font-display: swap;
-}
 :root {
-  --paper: #fffbef;
+  --paper: #fbf2df;
   --ink: #352d22;
-  --pine: #303f27;
-  --rust: #973c1c;
-  --line: #b6a782;
-  --title: Fraunces, Georgia, serif;
+  --pine: #473322;
+  --rust: #913e29;
+  --line: #bca78a;
+  --title: "Baskerville", "Palatino Linotype", Georgia, serif;
 }
 * { box-sizing: border-box; }
 body {
@@ -133,4 +128,11 @@ footer a { margin-left: auto; }
   article a { margin-right: .8em; line-height: 2.1; }
   footer { flex-direction: column; align-items: start; gap: 1.4em; }
   footer a { margin: 0; }
+}
+
+/* Fade the paper edges of the illustrations into the page. */
+img[src*="images/ink/"] {
+  mix-blend-mode: normal;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
+  mask-composite: intersect;
 }

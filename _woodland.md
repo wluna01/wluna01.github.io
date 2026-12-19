@@ -1,6 +1,6 @@
 # Drawing the next project
 
-Will’s homepage is a small illustrated book. A mouse in a rust jacket lives in a card catalog. A bluebird brings news. A little red wagon carries whatever needs moving. Pick a character when they have a job to do.
+Will’s homepage is a small illustrated book. A bespectacled mouse carries a library in its cloak. The bluebird carries a red thread across an open book.
 
 ## Start with the work
 
@@ -22,6 +22,4 @@ Keep the original paper, code, recording or dataset in the sources section. Cred
 
 ## Prepare the art
 
-Use the existing WebP files in images/woodland as references. The woodland vignettes were generated with OpenAI image generation. The research plots are from the original project papers. Keep fine brown pen contours, directional hatching, modest watercolor washes, ochre grass, moss green, faded blue and rust. Leave white around each vignette so multiply blending lets the page show through. Check the silhouette at phone size.
-
-Export wide scenes at about 1024 × 512 and small spots at about 340 pixels wide. Include intrinsic dimensions. Use lazy loading below the first screen. The heading font is a Latin subset of Fraunces from Google Fonts (opsz 65, SOFT 78, WONK 1, weight 560). The license is in fonts/OFL.txt.
+Use the cover and project plates in images/ink as references. Draw elongated woodland scholars in sepia pen on warm ivory paper. Let a single impossible object express the question. Reserve dusty blue and vermilion for details that guide the eye. Keep the outer edges quiet and check the silhouette at thumbnail size.
