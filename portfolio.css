@@ -146,3 +146,10 @@ html:not(:has(#original-paper:target)) img[src*="images/ink/"] {
 html:not(:has(#original-paper:target)) img[src$="/cover.jpg"] {
   filter: url("images/ink/paper-filter.svg#cover");
 }
+
+/* This plate carries its own transparent paper treatment. */
+html img[src$="/owl-and-loom.svg"],
+html:not(:has(#original-paper:target)) img[src$="/owl-and-loom.svg"] {
+  filter: none;
+  mix-blend-mode: normal;
+}
