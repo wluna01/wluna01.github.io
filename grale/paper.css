@@ -1,0 +1,18 @@
+.paper { margin: 3rem auto; overflow-wrap: break-word; }
+.paper h1 { font-size: clamp(2.5rem, 5vw, 3.6rem); }
+.paper h2 { margin-top: 2em; }
+.paper h3, .paper h4 { margin-top: 1.6em; }
+.paper p { margin-block: 1em; }
+.paper figure { padding-inline: 0; background: transparent; }
+.paper figure a { display: block; }
+.paper figure img { mix-blend-mode: normal; }
+.paper figcaption { margin: .8rem 0 0; font: italic 1rem/1.5 Georgia, serif; }
+.paper td, .paper th { vertical-align: top; text-align: left; width: 50%; }
+.paper aside { font-size: .9em; }
+.paper p a { overflow-wrap: anywhere; }
+main.paper > .paper-intro { max-width: 900px; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 2rem; }
+@media (max-width: 740px) {
+  main.paper > .paper-intro { display: block; }
+  .paper-intro img { max-width: 480px; margin: auto; }
+}
+main.paper > h1 { max-width: 900px; }

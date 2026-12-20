@@ -136,3 +136,12 @@ img[src*="images/ink/"] {
   mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
   mask-composite: intersect;
 }
+
+/* Visit #original-paper to compare the original scanned paper in this edition. */
+html:not(:has(#original-paper:target)) img[src*="images/ink/"] {
+  filter: url("images/ink/paper-filter.svg#plate");
+  mix-blend-mode: multiply;
+}
+html:not(:has(#original-paper:target)) img[src$="/cover.jpg"] {
+  filter: url("images/ink/paper-filter.svg#cover");
+}
