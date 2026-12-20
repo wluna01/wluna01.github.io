@@ -1,5 +1,6 @@
 .paper { margin: 3rem auto; overflow-wrap: break-word; }
-.paper-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.paper-title { font-size: clamp(2.5rem, 5vw, 3.6rem); }
+.paper-summary { font-size: clamp(1.2rem, 2vw, 1.45rem); }
 .paper h2 { margin-top: 2em; }
 .paper h3, .paper h4 { margin-top: 1.6em; }
 .paper p { margin-block: 1em; }
