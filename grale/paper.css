@@ -16,3 +16,30 @@ main.paper > .paper-intro { max-width: 900px; display: grid; grid-template-colum
   .paper-intro img { max-width: 480px; margin: auto; }
 }
 main.paper > h1 { max-width: 900px; }
+
+.footnote sup { line-height: 0; }
+.footnote button {
+  padding: .25em .3em;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--rust);
+  font: inherit;
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.footnote [popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(20rem, calc(100vw - 24px));
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 14px #352d221f;
+  font: 1rem/1.45 Georgia, serif;
+}
