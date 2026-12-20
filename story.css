@@ -81,3 +81,8 @@ input[type="range"] { width: 100%; display: block; margin: 1em 0; accent-color: 
 #runs line { stroke: var(--line); stroke-dasharray: 3 4; }
 #runs text { fill: var(--ink); font-size: 13px; }
 #runs polyline { fill: none; stroke: #476b4a; stroke-width: 2; }
+
+.notebook { max-width: 660px; margin: 3rem auto; }
+.notebook h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+.notebook pre { white-space: pre; }
+.recording iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
