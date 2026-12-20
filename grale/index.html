@@ -25,7 +25,7 @@
 <p>These study methods represent opposite ends of a spectrum. A student learning the word &quot;muggle&quot; could read several chapters of Harry Potter to encounter the word several times and infer its meaning through context. Or, they could use a flashcard to memorize it quickly but without the fun of experiencing the story. Where reading is generally the more enjoyable approach to learning vocabulary, flashcards are faster.</p>
 <details id="section-10-1">
 <summary>The Interest vs. Efficiency Tradeoff</summary>
-<figure><a href="figures/interest-efficiency.png"><img loading="lazy" width="769" height="660" src="figures/interest-efficiency.png" alt="Diagram comparing interest and efficiency for free reading, GRALE and flashcards."></a><figcaption>
+<figure><a href="figures/interest-efficiency.svg"><img loading="lazy" width="530" height="340" src="figures/interest-efficiency.svg" alt="Diagram comparing interest and efficiency for free reading, GRALE and flashcards."></a><figcaption>
 Figure 4—The premise of GRALE is that it strikes a balance between the personal motivation of a student to participate in free reading with the efficiency of flashcard-based vocabulary memorization.</figcaption></figure>
 </details>
 <p>Which begs the question: what if dynamically generated reading materials could combine the efficiency of flashcards with the engagement of reading?</p>
@@ -62,7 +62,7 @@ Figure 1—Example GRALE UI. Three stories are currently available: La Sombra de
 Figure 5—Example vocabulary model for the reader shown above. When a word is clicked on, it creates a flashcard with zero successful reviews. All other words in the segment are registered as flashcards with ten successful reviews, to imply that they are known and already cemented in long-term memory.</figcaption></figure>
 </details>
 <p>The diagram below shows a simplified architecture of GRALE. Clicking on a word retrieves its definition and adds it to a table of unknown words. Clicking the Continue button generates the next segment of text, incorporating the words the user has signalled they don’t know, the words the system infers that they do, and text from the original story:</p>
-<figure><a href="figures/architecture.png"><img loading="lazy" width="1218" height="918" src="figures/architecture.png" alt="Clicking a word retrieves a definition and creates a flashcard. Continue combines the original passage, known words and words due for review."></a><figcaption>
+<figure><a href="figures/architecture.svg"><img loading="lazy" width="840" height="510" src="figures/architecture.svg" alt="Clicking a word retrieves a definition and creates a flashcard. Continue combines the original passage, known words and words due for review."></a><figcaption>
 Figure 2—Simplified architecture of GRALE.</figcaption></figure>
 <h3 id="section-4-3">Example User Journey</h3>
 <p>To make the effect of GRALE less abstract, consider one user’s experience reading the first one hundred words of Alice in Wonderland captured in the screenshot below. The LLM performs several types of modifications to the text.</p>
