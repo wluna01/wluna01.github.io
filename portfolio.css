@@ -141,8 +141,3 @@ img[src*="images/ink/"] {
   mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
   mask-composite: intersect;
 }
-
-/* The cover keeps its warm paper. The owl plate already has transparency. */
-html:not(:has(#original-paper:target)) img[src*="images/ink/"][src$=".jpg"]:not([src$="/cover.jpg"]) {
-  filter: url("images/ink/paper-filter.svg#plate");
-}
