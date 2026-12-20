@@ -1,17 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Normalize each scan's blank paper to white before multiplying the ink over the page. -->
+  <!-- The same paper-to-alpha transfer as the GRALE owl plate. -->
   <filter id="plate" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.055"/>
-      <feFuncG type="linear" slope="1.135"/>
-      <feFuncB type="linear" slope="1.275"/>
-    </feComponentTransfer>
-  </filter>
-  <filter id="cover" color-interpolation-filters="sRGB">
-    <feComponentTransfer>
-      <feFuncR type="linear" slope="1.04"/>
-      <feFuncG type="linear" slope="1.13"/>
-      <feFuncB type="linear" slope="1.31"/>
-    </feComponentTransfer>
+    <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2.4 -3.2 -0.4 0 5.26"/>
   </filter>
 </svg>

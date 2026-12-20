@@ -29,6 +29,7 @@ nav {
   min-height: 83px;
   border-bottom: 3px double var(--line);
 }
+.home-mark { margin-right: auto; }
 .mark { width: 48px; margin-right: auto; }
 a {
   display: inline-block;
@@ -41,7 +42,7 @@ nav a { color: var(--pine); text-decoration: none; }
 nav a svg { width: .65em; height: .65em; margin-left: .22em; }
 a:hover { color: #753216; text-decoration: underline 2px; }
 a:focus-visible { outline: 2px dashed var(--rust); outline-offset: 4px; }
-header, main > article {
+header {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -76,22 +77,14 @@ small { display: block; margin-bottom: .7rem; }
   flex: 1;
   border-top: 3px double var(--line);
 }
-main > article:first-of-type img { grid-area: 1 / 1; }
-main > article + article { border-top: 1px dashed var(--line); }
 article a { margin-right: 1.15em; }
-.archive {
+.features, .archive {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 3em 5%;
   padding-block: 3em;
 }
-.archive article {
-  display: grid;
-  grid-template-columns: 28% 1fr;
-  gap: 5%;
-  align-items: center;
-  font-size: 17px;
-}
+.archive article { font-size: 17px; }
 .archive h2 { font-size: 29px; }
 .archive p { margin: .45em 0; }
 .archive small { font-size: 13px; margin-bottom: .4rem; }
@@ -104,26 +97,21 @@ footer {
 }
 footer a { margin-left: auto; }
 @media (max-width: 960px) {
-  .archive { grid-template-columns: 1fr; gap: 2em; }
-  .archive article { grid-template-columns: 20% 1fr; }
-  .archive img { max-width: 130px; justify-self: center; }
+  .features, .archive { grid-template-columns: 1fr; gap: 2em; }
 }
 @media (max-width: 740px) {
   body { width: min(89%, 520px); font-size: 18px; }
   nav { gap: 4vw; min-height: 67px; }
   nav a { font-size: clamp(14px, 4vw, 17px); }
   .mark { width: 37px; }
-  header, main > article {
+  header {
     grid-template-columns: 1fr;
     gap: 25px;
     padding-block: 36px;
   }
   h1 { font-size: min(11vw, 54px); }
   header p { margin-top: .65em; font-size: 19px; }
-  main > article img { grid-area: 1 / 1; width: 92%; justify-self: center; }
   .archive { padding-block: 2em; }
-  .archive article { grid-template-columns: 25% 1fr; align-items: start; }
-  .archive img { margin-top: 1.5em; }
   .archive h2 { font-size: 25px; }
   article a { margin-right: .8em; line-height: 2.1; }
   footer { flex-direction: column; align-items: start; gap: 1.4em; }
@@ -138,18 +126,7 @@ img[src*="images/ink/"] {
   mask-composite: intersect;
 }
 
-/* Visit #original-paper to compare the original scanned paper in this edition. */
-html:not(:has(#original-paper:target)) img[src*="images/ink/"] {
+/* The cover keeps its warm paper. The owl plate already has transparency. */
+html:not(:has(#original-paper:target)) img[src*="images/ink/"][src$=".jpg"]:not([src$="/cover.jpg"]) {
   filter: url("images/ink/paper-filter.svg#plate");
-  mix-blend-mode: multiply;
-}
-html:not(:has(#original-paper:target)) img[src$="/cover.jpg"] {
-  filter: url("images/ink/paper-filter.svg#cover");
-}
-
-/* This plate carries its own transparent paper treatment. */
-html img[src$="/owl-and-loom.svg"],
-html:not(:has(#original-paper:target)) img[src$="/owl-and-loom.svg"] {
-  filter: none;
-  mix-blend-mode: normal;
 }
