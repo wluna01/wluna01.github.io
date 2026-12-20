@@ -22,4 +22,4 @@ Keep the original paper, code, recording or dataset in the sources section. Cred
 
 ## Prepare the art
 
-Use the cover and project plates in images/ink as references. Draw elongated woodland scholars in sepia pen on warm ivory paper. Let a single impossible object express the question. Reserve dusty blue and vermilion for details that guide the eye. Keep the outer edges quiet and check the silhouette at thumbnail size.
+Use the cover and project plates in images/ink as references. Draw elongated woodland scholars in sepia pen on warm ivory paper. Let a single impossible object express the question. Reserve dusty blue and vermilion for details that guide the eye. Check each crop on all four sides for stray marks or fragments from neighboring scenes. Leave clear paper around the complete drawing and check it at thumbnail size.

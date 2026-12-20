@@ -132,6 +132,7 @@ footer a { margin-left: auto; }
 
 /* Fade the paper edges of the illustrations into the page. */
 img[src*="images/ink/"] {
+  padding: clamp(3px, .65vw, 9px);
   mix-blend-mode: normal;
   mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
   mask-composite: intersect;
