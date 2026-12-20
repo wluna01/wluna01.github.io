@@ -80,9 +80,21 @@ small { display: block; margin-bottom: .7rem; }
 article a { margin-right: 1.15em; }
 .features, .archive {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 3em 5%;
-  padding-block: 3em;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+.features article, .archive article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.features .read, .archive .read {
+  margin-top: auto;
+}
+.features p, .archive p {
+  max-width: 60ch;
 }
 .archive article { font-size: 17px; }
 .archive h2 { font-size: 29px; }
@@ -96,8 +108,12 @@ footer {
   gap: 2em 6%;
 }
 footer a { margin-left: auto; }
-@media (max-width: 960px) {
-  .features, .archive { grid-template-columns: 1fr; gap: 2em; }
+@media (max-width: 800px) {
+  .features, .archive { grid-template-columns: 1fr; gap: 1.6rem; }
+  .features article + article, .archive article + article {
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
 }
 @media (max-width: 740px) {
   body { width: min(89%, 520px); font-size: 18px; }
