@@ -77,7 +77,7 @@ article a { margin-right: 1.15em; }
   min-width: 0;
 }
 .features .read, .archive .read {
-  margin-top: auto;
+  margin-top: .65em;
 }
 .features p, .archive p {
   max-width: 60ch;
@@ -122,7 +122,7 @@ img[src*="images/ink/"] {
 .cover img { width: clamp(140px, 22vw, 245px); }
 .features article { position: relative; }
 .features .read::after { content: ""; position: absolute; inset: 0; }
-.webinar-links { margin-top: auto; }
+.webinar-links { margin-top: .65em; }
 .webinar-links a + a { position: relative; }
 
 .home-hero {
