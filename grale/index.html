@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 7111)
-Total output lines: 137
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -24,6 +21,7 @@ Total output lines: 137
     <main class="paper">
 <h1 class="paper-title">Dynamic Graded readers with LLMs</h1>
 <img class="paper-cover" src="../images/ink/owl-and-loom.svg" width="605" height="384" alt="An owl in headphones stands beside an open book and a loom, with a bluebird perched nearby.">
+<p class="paper-acknowledgement">Adapted from a paper written for an educational technology class in 2024.</p>
 <h2 id="section-2">Introduction</h2>
 <p>Acquiring vocabulary in a foreign language is as laborious as it is essential. Students often learn new words either actively, by using flashcards, or passively, by reading content written in the target language.</p>
 <p>These study methods represent opposite ends of a spectrum. A student learning the word &quot;muggle&quot; could read several chapters of Harry Potter to encounter the word several times and infer its meaning through context. Or, they could use a flashcard to memorize it quickly but without the fun of experiencing the story. Where reading is generally the more enjoyable approach to learning vocabulary, flashcards are faster.</p>
@@ -58,7 +56,40 @@ Figure 4—The premise of GRALE is that it strikes a balance between the persona
 <figure><a href="figures/reader-interface.png"><img loading="lazy" width="1196" height="820" src="figures/reader-interface.png" alt="Spanish reader with the selected word librería and its dictionary entry in the sidebar."></a><figcaption>
 Figure 1—Example GRALE UI. Three stories are currently available: La Sombra del Viento and La Tortuga Gigante for English speakers learning Spanish, and Alice in Wonderland for Spanish speakers learning English.</figcaption></figure>
 <h3 id="section-4-2">Architecture</h3>
-<p>GRALE’s vocabulary model of each user relies on two assumptions: that a user looks up every word they don’t know, and knows every word that they don’t. Of course, this is unlikely to be true in practice, since many users will …2111 tokens truncated…e Evaluation subsection below for a proposal of a more robust evaluation framework.</p>
+<p>GRALE’s vocabulary model of each user relies on two assumptions: that a user looks up every word they don’t know, and knows every word that they don’t. Of course, this is unlikely to be true in practice, since many users will guess the meaning of some words to avoid disrupting the flow of their reading experience. However, as long as these assumptions hold mostly true, if a user rarely looks up words they already know and infrequently skips looking up unfamiliar words, the system can still build an informative vocabulary model.</p>
+<details id="section-10-2">
+<summary>Example Vocabulary Model</summary>
+<figure><a href="figures/vocabulary-model.png"><img loading="lazy" width="1210" height="560" src="figures/vocabulary-model.png" alt="Vocabulary model showing review counts for selected words and other words in the passage."></a><figcaption>
+Figure 5—Example vocabulary model for the reader shown above. When a word is clicked on, it creates a flashcard with zero successful reviews. All other words in the segment are registered as flashcards with ten successful reviews, to imply that they are known and already cemented in long-term memory.</figcaption></figure>
+</details>
+<p>The diagram below shows a simplified architecture of GRALE. Clicking on a word retrieves its definition and adds it to a table of unknown words. Clicking the Continue button generates the next segment of text, incorporating the words the user has signalled they don’t know, the words the system infers that they do, and text from the original story:</p>
+<figure><a href="figures/architecture.svg"><img loading="lazy" width="840" height="510" src="figures/architecture.svg" alt="Clicking a word retrieves a definition and creates a flashcard. Continue combines the original passage, known words and words due for review."></a><figcaption>
+Figure 2—Simplified architecture of GRALE.</figcaption></figure>
+<h3 id="section-4-3">Example User Journey</h3>
+<p>To make the effect of GRALE less abstract, consider one user’s experience reading the first one hundred words of Alice in Wonderland captured in the screenshot below. The LLM performs several types of modifications to the text.</p>
+<p>The rewrites have shorter sentences, remove uncommon punctuation (parentheses and semicolons), and substitute difficult words for more common synonyms (waistcoat-pocket -&gt; jacket, daisy-chain -&gt; picture with flowers) even simplifying entire phrases (flashed across her mind -&gt; wondered).</p>
+<details id="section-10-3">
+<summary>Original vs. Rewritten Story Segments</summary>
+<div class="scroll"><table><thead><tr><th>Original story segment</th><th>Rewritten story segment</th></tr></thead><tbody>
+<tr><td>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice “without pictures or conversations?”</td><td>Identical.</td></tr>
+<tr><td>So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.</td><td>Alice was thinking to herself, but it was hard because she was tired and the hot day made her feel sleepy. She was thinking about making a picture with flowers. She was wondering if it was worth getting up to pick the flowers. Just then, a White Rabbit with pink eyes came running by and took a quick peep at her.</td></tr>
+<tr><td>There was nothing so very remarkable in that; nor did Alice think it so very much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually took a watch out of its waistcoat-pocket, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity,</td><td>Alice saw the White Rabbit. It said to itself, &quot;Oh no! I’m going to be late!&quot; Alice didn’t think this was strange because she was sleepy. But then the Rabbit took a watch from its pocket and looked at it. It started to hurry. Alice was surprised. She had never seen a Rabbit with a pocket or a watch before. She was very curious. The Rabbit was wearing a pink flower on its jacket. Alice wondered about the watch. Was it worth a lot? The Rabbit was quick and started to run.</td></tr>
+</tbody></table></div>
+</details>
+<figure><a href="figures/reading-session.png"><img loading="lazy" width="1199" height="630" src="figures/reading-session.png" alt="Two reading passages with the looked-up word and its reappearance circled."></a><figcaption>
+Figure 3—Circled words are those looked up by the user in one segment, with the LLM rewriting the subsequent segment to use that word to force its recall.</figcaption></figure>
+<h3 id="section-4-4">Technical Details</h3>
+<p>GRALE was created with <a href="https://streamlit.io/">Streamlit</a>, an open-source framework for the rapid prototyping of web applications in Python. All tables holding user vocabulary and story text are stored in Snowflake, leveraging <a href="https://docs.snowflake.com/en/sql-reference/functions/complete-snowflake-cortex">Snowflake Cortex</a> to invoke LLM functions in SQL.</p>
+<p>The Merriam Webster <a href="https://dictionaryapi.com/products/api-spanish-dictionary">Spanish-English Bilingual Dictionary API</a> provides definitions of clicked-on words, with <a href="https://stanfordnlp.github.io/stanza/">Stanza</a> providing lemmatization to prepare each word for retrieval via the API. Real-time text-to-speech generation is enabled via Google Cloud’s <a href="https://cloud.google.com/text-to-speech?hl=en">Neural2 text-to-speech API</a>. The prototype source is available under the Apache License.</p>
+<h2 id="section-5">Methodology</h2>
+<p>Building the web application took priority over designing and conducting a robust empirical assessment. See the Future Work section for a proposal of such an assessment. Therefore, current evaluation of this application is limited to qualitative feedback.</p>
+<p>Basic user testing was conducted with three participants, all native English speakers between the ages of 25–40 with a Bachelor’s degree as their highest level of educational attainment. They had varying levels of Spanish proficiency. Each participant attended a Zoom call, opened the prototype, and was asked to narrate their experience reading the introduction of The Shadow of the Wind after receiving a short overview of the interface.</p>
+<h2 id="section-6">Results</h2>
+<p>While the low number of participants and qualitative nature of the feedback limits the conclusions that can be drawn from user testing, some clear patterns emerged. Users of GRALE likely need to be at least at an intermediate level of the target language in order to be successful. The beginner participant felt that the text could not be simplified to a level that would both preserve its meaning and be an easy read for them. Every participant noted the latency of the app, both in retrieving dictionary definitions and in producing subsequent passages of text.</p>
+<p>Both intermediate participants expressed a desire to be able to study the flashcards independently of the reading exercise, as well as a desire for more stories to choose from. They also noticed that the dictionary often produces errors since it retrieves the most common definition of each word independent of its context in the story and Spanish has a high number of homographs.</p>
+<p>Both intermediate participants were generally enthusiastic about the app, stating that they would use it regularly if it could reach feature parity with e-readers like Kindle or Libby. They perceived the text adjusting to a level of Spanish that enabled them to understand the story while looking up a minimal number of words. They also found the intentional placement of unknown words in subsequent passages to be a welcome feature, and felt that it was a genuine means of acquiring vocabulary through passive study.</p>
+<h2 id="section-7">Limitations</h2>
+<p>The basic user testing summarized above is sorely lacking in both an evaluation framework and sufficient data from which to draw any empirical conclusions. See the Evaluation subsection below for a proposal of a more robust evaluation framework.</p>
 <h2 id="section-8">Conclusion</h2>
 <p>Evidence suggests that GRALE is a promising–if incomplete–application that warrants additional evaluation. It proves the possibility of combining sentence simplification and spaced repetition to optimize the experience of extensive reading for an intermediate student of a foreign language. Whether GRALE yields superior learning outcomes compared to using static graded readers, and if so by how much, remains unclear.</p>
 <h2 id="section-9">Future work</h2>
@@ -73,7 +104,7 @@ Figure 1—Example GRALE UI. Three stories are currently available: La Sombra de
 <p>As noted in <a href="#section-3-4">Exercise Generation</a>, SOTA models of student knowledge have far surpassed the simple SRS vocabulary model leveraged by GRALE. A Deep Knowledge Tracing model would enable the incorporation of grammar and deeper inference.<span class="footnote"><sup><button type="button" popovertarget="note-2" aria-label="Footnote 2">2</button></sup><span popover id="note-2" role="note" aria-label="Footnote 2">As a toy example, a DKT model can infer that students who know the word lion are more likely to also know the word tiger due to semantic similarity, without ever presenting the word tiger in the text itself.</span></span> Using such a knowledge model to inform the LLM stands to substantially improve how well it can tailor each passage to the student’s precise level.</p>
 <p><a href="reader.html">Explore the interactive reading example</a></p>
 <p><a href="paper.pdf">Download the paper (PDF)</a></p>
-<p class="paper-acknowledgement">Adapted from a paper written for an educational technology class in 2024.</p>
+
 <h2 id="references">References</h2>
 <p>[1] Chang, A. C.-S., &amp; Millett, S. (2015). Improving reading rates and comprehension through audio-assisted extensive reading for beginner learners. System, 52, 91–102. <a href="https://api.semanticscholar.org/CorpusID:60160153">https://api.semanticscholar.org/CorpusID:60160153</a></p>
 <p>[2] Hu, M., &amp; Nation, P. (2000). Unknown vocabulary density and reading comprehension. Reading in a Foreign Language, 13.</p>
