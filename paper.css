@@ -11,7 +11,7 @@
 .paper td, .paper th { vertical-align: top; text-align: left; width: 50%; }
 .paper aside { font-size: .9em; }
 .paper p a { overflow-wrap: anywhere; }
-main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; }
+main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; clip-path: inset(2px); }
 .paper-cover + h2 { margin-top: 1em; }
 
 .footnote sup { line-height: 0; }
