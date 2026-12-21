@@ -8,6 +8,8 @@
     <link rel="icon" href="../images/woodland/moon.svg">
     <link rel="stylesheet" href="../portfolio.css?v=transparent-plates">
     <link rel="stylesheet" href="../story.css">
+    <link rel="stylesheet" href="../paper.css">
+    <script src="charts.js" defer></script>
     <script src="explore.js" defer></script>
   </head>
   <body id="top">
@@ -27,7 +29,7 @@
     </header>
     <main>
       <div class="divider">One · The question</div>
-<p class="note">By Will Luna and Nicholas Jaramishian · CSE 6250</p>
+<p class="note">Course project in big data engineering · Will Luna and Nicholas Jaramishian</p>
 <p>In a hospital, a coder reads a discharge summary and turns the diagnoses into a set of standardized codes. Common conditions give a model thousands of examples to learn from. A rare condition may leave it with only a handful.</p>
 <p>In 2019, <a href="https://doi.org/10.1145/3308558.3313485">Tian Bai and Slobodan Vucetic</a> proposed a way to fill the gap. Alongside a model trained on clinical notes, they trained a second network to look for similarities between the notes and Wikipedia descriptions of each diagnosis. They called this Knowledge Source Integration, or KSI.</p>
 <p>Their results showed a gain for every model. We tried to reproduce that finding, then asked what would happen if we expanded the list of diagnoses.</p>
@@ -87,19 +89,14 @@
 <details><summary>Inspect the training curves</summary>
 <p>Training loss is blue and validation recall is orange. Look for the point where recall stops improving while the model continues to fit the training set. Select a plot for the original size.</p>
 <h3>Recurrent model with attention</h3>
-<a class="plot" href="attention.png"><img loading="lazy" width="1000" height="500" src="attention.png" alt="Training loss and validation recall for the attention model alone."></a>
-<a class="plot" href="attention-ksi.png"><img loading="lazy" width="1000" height="500" src="attention-ksi.png" alt="With KSI, validation recall peaks early and falls as training continues."></a>
+<figure class="native-chart-figure"><div class="native-chart" data-chart="lstm-base"></div><div class="native-chart" data-chart="lstm-ksi"></div><figcaption>Training loss and validation recall are approximate visual readings from the source charts.</figcaption></figure>
 <h3>Convolutional attention model</h3>
-<a class="plot" href="caml.png"><img loading="lazy" width="1000" height="500" src="caml.png" alt="CAML without KSI. Validation recall approaches a plateau."></a>
-<a class="plot" href="caml-ksi.png"><img loading="lazy" width="1000" height="500" src="caml-ksi.png" alt="CAML with KSI. Validation recall declines after its peak."></a>
+<figure class="native-chart-figure"><div class="native-chart" data-chart="caml-base"></div><div class="native-chart" data-chart="caml-ksi"></div><figcaption>Training loss and validation recall are approximate visual readings from the source charts.</figcaption></figure>
 </details>
 <div class="divider">Four · A second check</div>
 <h2>Had Wikipedia changed the result?</h2>
 <p>The original researchers shared their processed text but omitted the collection code. We reconstructed the process and found descriptions for 541 codes. The new entries tended to be longer.</p>
-<figure>
-<a class="plot" href="word-counts.png"><img width="846" height="635" src="word-counts.png" alt="Distribution of words per Wikipedia disease entry in February 2019 and November 2024. The newer distribution has a longer right tail."></a>
-<p class="note">Figure 1 · Words per disease entry. Blue shows February 2019 and orange shows November 2024.</p>
-</figure>
+<figure class="native-chart-figure"><div class="native-chart" data-chart="knowledge-distribution"></div><figcaption>Figure 1 · Approximate words-per-disease-entry distributions. Blue shows February 2019 and orange shows November 2024.</figcaption></figure>
 <p>Expanding the set makes prediction harder. To isolate the change in wording, we held the list at 344 codes and swapped only the reference collection.</p>
 <div class="scroll"><table><caption>Table V · KSI recall on the same 344 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">2019 text</th><th scope="col">Updated text</th></tr></thead>
 <tbody><tr><th scope="row">LR</th><td>.693</td><td>.701</td></tr>

@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Speaker Attribution in Written Dialogue — Will Luna</title><link rel="icon" href="../images/woodland/moon.svg"><link rel="stylesheet" href="../portfolio.css"><link rel="stylesheet" href="../story.css"><link rel="stylesheet" href="../paper.css"><script defer src="../footnotes.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Speaker Attribution in Written Dialogue — Will Luna</title><link rel="icon" href="../images/woodland/moon.svg"><link rel="stylesheet" href="../portfolio.css"><link rel="stylesheet" href="../story.css"><link rel="stylesheet" href="../paper.css"><script defer src="../footnotes.js"></script><script defer src="charts.js"></script></head>
 <body><nav>
       <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
       <a href="../#projects">All projects</a>
       <a href="#references">References</a>
     </nav><main class="paper research"><h1 class="paper-title">Speaker Attribution in Written Dialogue</h1>
-<p class="paper-summary">Could you tell who was speaking if the character names disappeared from a script? I tested that idea on six casts, from Friends to Pride and Prejudice. The classifier was better at recognizing the work than the individual speaker. <a href="https://github.com/wluna01/isye-6740-project">see the code on Github</a>.</p>
 <img class="project-plate" src="../images/ink/doe-player.svg" alt="A slender doe holds a theater mask up to her face.">
 <h2>Problem Statement</h2>
 <p>Effective dialogue in storytelling requires that each character speak distinctly. The purpose of having multiple characters in a story is to provide a diversity of opinions, perspectives, and backgrounds. If every sentence spoken feels appropriate coming out of the mouth of any character, why have multiple characters at all? How bland would the adventures of Harry, Ron, and Hermione be if all three were equal parts courageous, loyal, and inquisitive, instead of each personality compensating for the other two? Would Pride and Prejudice be effective at exposing class inequalities in Victorian society if every character sounded equally posh?</p>
@@ -19,9 +18,6 @@
 <p><a href="https://www.kaggle.com/datasets/paultimothymooney/lord-of-the-rings-data?select=lotr_scripts.csv">The Lord of the Rings</a></p>
 <p><a href="https://www.kaggle.com/datasets/andradaolteanu/rickmorty-scripts">Rick and Morty</a></p>
 <p><a href="https://scriptline.livejournal.com/71215.html#cutid6">Pride and Prejudice, Downtown Abbey</a></p>
-<details><summary>Source code and data</summary>
-<ul><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/data_prep.py">Data Preparation</a></li><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/data/dialogue.csv">Data Set</a></li></ul>
-</details>
 <p>After data cleaning, the outcome is a corpus of the following format. In order to make visualizations easier to interpret, and remove characters with too little data, the dialogue from only the six most frequently occurring characters from each media are used:</p>
 <div class="scroll"><table><caption>Table 1: Sample Rows from Dialogue Speaker Corpus</caption><thead><tr><th scope="col">media</th><th scope="col">speaker</th><th scope="col">dialogue</th></tr></thead><tbody>
 <tr><td>Friends</td><td>Phoebe</td><td>“I asked for the news, not the weather.”</td></tr>
@@ -41,7 +37,10 @@
 <p>- V (m, N) as the number of words appearing m times in the text</p>
 <p>- mmax as the largest frequency of a word,</p>
 <p>it is defined as:</p>
-<p class="formula">S₁ = ∑ₘ m V(m, N)　·　S₂ = ∑ₘ m² V(m, N)</p><p class="formula">K = C² (S₂ − S₁) / S₁² = C [−1/N + ∑ₘ V(m, N)(m/N)²]</p>
+<div class="formula-display" aria-label="Yule’s K equations">
+<math display="block" aria-label="S one equals the sum over m of m times V of m and N; S two equals the sum over m of m squared times V of m and N."><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><mi>m</mi><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo><mspace width="3.5em"/><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><msup><mi>m</mi><mn>2</mn></msup><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo></mrow></math>
+<math display="block" aria-label="K equals C squared times the quantity S two minus S one divided by S one squared; equivalently C times the quantity negative one over N plus the sum over m of V of m and N times m over N squared."><mrow><mi>K</mi><mo>=</mo><msup><mi>C</mi><mn>2</mn></msup><mfrac><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><msub><mi>S</mi><mn>1</mn></msub></mrow><msup><msub><mi>S</mi><mn>1</mn></msub><mn>2</mn></msup></mfrac><mo>=</mo><mi>C</mi><mo>[</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>+</mo><msub><mo>∑</mo><mi>m</mi></msub><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo><msup><mfenced><mfrac><mi>m</mi><mi>N</mi></mfrac></mfenced><mn>2</mn></msup><mo>]</mo></mrow></math>
+</div>
 <p>Simpson’s D (formally Simpson’s Diversity Index) was created as a measure of diversity within an ecological community<span class="footnote"><sup><button type="button" popovertarget="note-2" aria-label="Reference 2">2</button></sup><span popover id="note-2" role="note"><a href="https://statology.org/simpsons-diversity-index/">statology.org/simpsons-diversity-index/</a></span></span>.</p>
 <p>However, it can also be applied as a measure of variety in a text corpus. Given:</p>
 <p>- n as a vector that represents all the distinct words in the corpus</p>
@@ -49,44 +48,40 @@
 <p>- ni as the number of times word i occurs in the corpus</p>
 <p>- N as the total number of words in the corpus</p>
 <p>it is defined as:</p>
-<p class="formula">D = ∑ᵢ nᵢ(nᵢ − 1) / [N(N − 1)]</p><details><summary>Source code</summary>
-<ul><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/heuristics.py">Heuristics</a></li></ul>
-</details>
+<div class="formula-display" aria-label="Simpson’s D equation"><math display="block" aria-label="D equals the sum over i of n sub i times n sub i minus one, divided by N times N minus one."><mrow><mi>D</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><mo>(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>/</mo><mo>[</mo><mi>N</mi><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>]</mo></mrow></math></div>
 <p>Treating the dialogue of each speaker as its own corpus, we calculate Yule’s K and Simpson’s D for each, plotting the variation:</p>
-<figure><a href="figures/figure-p5-1.png"><img loading="lazy" src="figures/figure-p5-1.png" width="640" height="480" alt="Figure 1: Yule’s K, a heuristic created specifically to measure text, exposes more variability in dialogue."></a><figcaption>Figure 1: Yule’s K, a heuristic created specifically to measure text, exposes more variability in dialogue.</figcaption></figure>
+<figure class="native-figure"><div class="native-chart" data-chart="heuristics"></div><figcaption>Figure 1: Yule’s K and Simpson’s D for speakers across six works. Approximate values traced from the paper figure.</figcaption></figure>
 <p>Despite Yule’s K’s separation of characters in The Simpsons and Friends compared to the other media, it does not appear likely that these heuristics would be sufficient classifying from which piece of media a speaker originated.</p>
 <p>However, when comparing speakers within the same media, simple patterns can emerge. In the charts below, characters co-locate on the scatter plot based on their function in the story. Frodo and Sam spend much of The Lord of the Rings traveling together, as do Merry and Pippin. Rick and Morty are the protagonists of the eponymous show, while Beth, Jerry, and Summer are the supporting cast:</p>
-<figure><a href="figures/figure-p6-1.png"><img loading="lazy" src="figures/figure-p6-1.png" width="800" height="800" alt="Figure 2: Selected Within-Media Plots · (a) The Lord of the Rings (b) Rick and Morty"></a><a href="figures/figure-p6-2.png"><img loading="lazy" src="figures/figure-p6-2.png" width="800" height="800" alt="Figure 2: Selected Within-Media Plots · (a) The Lord of the Rings (b) Rick and Morty"></a><figcaption>Figure 2: Selected Within-Media Plots · (a) The Lord of the Rings (b) Rick and Morty</figcaption></figure>
+<figure class="native-figure chart-pair"><div class="native-chart" data-chart="lotr"></div><div class="native-chart" data-chart="rickmorty"></div><figcaption>Figure 2: Approximate Yule’s K and Simpson’s D values · (a) The Lord of the Rings (b) Rick and Morty.</figcaption></figure>
 <p>One important takeaway from this heuristic analysis is that for the media in the corpus, the differences in dialogue across each media (TV show, film, book) are greater than the differences of dialogue between each character within the same piece of media.</p>
 <h4>Stylometry</h4>
 <p>While Stylometry’s technical definition is “the statistical analysis of variations in literary style,” for this section, it is better explained by Augustus de Morgen’s original 1851 definition of “if one text ‘deals in longer words’ than another”<span class="footnote"><sup><button type="button" popovertarget="note-stylometry" aria-label="Reference 3">3</button></sup><span popover id="note-stylometry" role="note"><a href="https://jstor.org/stable/30204514">Source for the history of stylometry</a></span></span>.</p>
 <p>To prepare the data for this section, all dialogue for each speaker was converted into frequency distributions of sentence and word length. In other words, how many words did a speaker use in each sentence, and how many characters did they use in each word?</p>
 <p>The Lord of the Rings is shown here as an illustrative example of all the within-media plots. Most look similar, where despite the fact that one speaker may have a unique distribution (Gandalf below), the majority of the characters’ distributions are extremely similar.</p>
 <p>However, as we see in the chart on the right, the variance of the distributions are greater across-media:</p>
-<figure><a href="figures/figure-p7-1.png"><img loading="lazy" src="figures/figure-p7-1.png" width="640" height="480" alt="Figure 3: Within- and Across- Media Sentence Length Distributions · (a) The Lord of the Rings (b) Overall"></a><a href="figures/figure-p7-2.png"><img loading="lazy" src="figures/figure-p7-2.png" width="640" height="480" alt="Figure 3: Within- and Across- Media Sentence Length Distributions · (a) The Lord of the Rings (b) Overall"></a><figcaption>Figure 3: Within- and Across- Media Sentence Length Distributions · (a) The Lord of the Rings (b) Overall</figcaption></figure>
+<figure class="native-figure chart-pair"><div class="native-chart" data-chart="lotr-density"></div><div class="native-chart" data-chart="media-density"></div><figcaption>Figure 3: Approximate sentence-length distributions · (a) The Lord of the Rings (b) Across media.</figcaption></figure>
 <p>Plotting both within- and across-media Kernel Density Estimators (KDEs), f(x) = (1/nh) ∑ᵢ K((x − xᵢ)/h), it is unclear whether the variation in sentence and word length is sufficient to provide predictive features to a classifier:</p>
-<figure><a href="figures/figure-p7-3.png"><img loading="lazy" src="figures/figure-p7-3.png" width="600" height="600" alt="Figure 4: Selected KDE Plots · (a) Pride and Prejudice (b) Friends"></a><a href="figures/figure-p7-4.png"><img loading="lazy" src="figures/figure-p7-4.png" width="600" height="600" alt="Figure 4: Selected KDE Plots · (a) Pride and Prejudice (b) Friends"></a><figcaption>Figure 4: Selected KDE Plots · (a) Pride and Prejudice (b) Friends</figcaption></figure>
-<figure><a href="figures/figure-p8-1.png"><img loading="lazy" src="figures/figure-p8-1.png" width="800" height="800" alt="Figure 5: Across-media KDE Plots. Media with more sophisticated dialogue (Pride and Prejudice, Downtown Abbey) have wider word- and sentence-length distributions than American Sitcoms (The Simpsons, Friends)."></a><figcaption>Figure 5: Across-media KDE Plots. Media with more sophisticated dialogue (Pride and Prejudice, Downtown Abbey) have wider word- and sentence-length distributions than American Sitcoms (The Simpsons, Friends).</figcaption></figure>
+<figure><a href="figures/figure-p7-3.png"><img loading="lazy" src="figures/figure-p7-3.png" width="600" height="600" alt="Figure 4: Selected KDE plots for Pride and Prejudice and Friends."></a><a href="figures/figure-p7-4.png"><img loading="lazy" src="figures/figure-p7-4.png" width="600" height="600" alt="Figure 4: Selected KDE plots for Pride and Prejudice and Friends."></a><figcaption>Figure 4: Selected KDE Plots · (a) Pride and Prejudice (b) Friends.</figcaption></figure>
+<figure><a href="figures/figure-p8-1.png"><img loading="lazy" src="figures/figure-p8-1.png" width="800" height="800" alt="Figure 5: Across-media KDE plots. Media with more sophisticated dialogue (Pride and Prejudice, Downtown Abbey) have wider word- and sentence-length distributions than American sitcoms (The Simpsons, Friends)."></a><figcaption>Figure 5: Across-media KDE Plots. Media with more sophisticated dialogue (Pride and Prejudice, Downtown Abbey) have wider word- and sentence-length distributions than American Sitcoms (The Simpsons, Friends).</figcaption></figure>
 <p>To assess the potential value of incorporating stylometry into a classifier model, A KDE classifier was created to predict in which media a given line of dialogue was spoken. Given that the accuracy of the model was near-random (approx. 15 percent), and the evidence that dialogue variation is greater across media than within media, I concluded that stylometry, at least at this level of rudimentary implementation, was unlikely to contribute to an effective classifier.</p>
-<details><summary>Source code</summary>
-<ul><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/data_feature_extraction.py">Stylometry Feature Extraction</a></li><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/stylometry_classifier.py">Stylometry Classifier</a></li></ul>
-</details>
 <h4>Vocabulary</h4>
 <p>Vocabulary is more commonly used to train text classifiers than stylometry or the heuristics explored above. In Natural Language Processing, a common way of creating features from text vocabulary is Term Frequency-Inverse Document Frequency.</p>
 <p>My own simple, imprecise definition is: “how much more or less does this word occur in this text sample compared to how often it occurs in a larger corpora?”</p>
 <p>Where the precise definition follows:</p>
-<p class="formula">TF(t, d) = occurrences of term t in document d / total terms in d</p><p class="formula">IDF(t, D) = log(number of documents / documents containing t)</p><p class="formula">TF-IDF(t, d, D) = TF(t, d) × IDF(t, D)</p>
+<div class="formula-display" aria-label="TF-IDF definitions">
+<math display="block" aria-label="Term frequency of t in d equals occurrences of term t in document d divided by total terms in d."><mrow><mi mathvariant="normal">TF</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo>)</mo><mo>=</mo><mfrac><mtext>occurrences of term t in document d</mtext><mtext>total terms in d</mtext></mfrac></mrow></math>
+<math display="block" aria-label="Inverse document frequency of t in D equals the logarithm of number of documents divided by documents containing t."><mrow><mi mathvariant="normal">IDF</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>D</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">log</mi><mo>(</mo><mfrac><mtext>number of documents</mtext><mtext>documents containing t</mtext></mfrac><mo>)</mo></mrow></math>
+<math display="block" aria-label="Term frequency inverse document frequency of t in d and D equals term frequency of t in d times inverse document frequency of t in D."><mrow><mi mathvariant="normal">TF-IDF</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>D</mi><mo>)</mo><mo>=</mo><mi mathvariant="normal">TF</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>d</mi><mo>)</mo><mo>×</mo><mi mathvariant="normal">IDF</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>D</mi><mo>)</mo></mrow></math>
+</div>
 <p>It’s important to note that the definition of a “document” depends on whether an Across- or Within-Media analysis is being performed. For Across-Media, the full corpus of each show or film represents a document, where for Within-Media, all the dialogue for a specific speaker represents a document. In both cases, the result of performing TF-IDF is a matrix of dimensions NxM, where N is the number of documents and M is the number of terms in a document. Since many media have vocabulary that is not used in any other piece of media, we should expect the result to be a sparse matrix.</p>
 <p>Before training a classifier, K-means Clustering was performed on the top two principal components of the TF-IDF matrix, to create a scatter plot that provides a visual intuition for the efficacy of this method. The resulting low mis-classification rate indicates that vocabulary provides more effective predictor variables than those explored earlier:</p>
-<figure><a href="figures/figure-p9-1.png"><img loading="lazy" src="figures/figure-p9-1.png" width="640" height="480" alt="Figure 6: PCA Assessment of TF-IDF · (a) Actual Labels (b) K Means Clustering (misclassifications in bold)"></a><a href="figures/figure-p9-2.png"><img loading="lazy" src="figures/figure-p9-2.png" width="640" height="480" alt="Figure 6: PCA Assessment of TF-IDF · (a) Actual Labels (b) K Means Clustering (misclassifications in bold)"></a><figcaption>Figure 6: PCA Assessment of TF-IDF · (a) Actual Labels (b) K Means Clustering (misclassifications in bold)</figcaption></figure>
-<details><summary>Source code</summary>
-<ul><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/tf_idf_across_media.py">TF-IDF Scatter Plot</a></li></ul>
-</details>
+<figure class="native-figure chart-pair"><div class="native-chart" data-chart="pca-labels"></div><div class="native-chart" data-chart="pca-clusters"></div><figcaption>Figure 6: PCA Assessment of TF-IDF · (a) Actual Labels (b) K-means Clustering (misclassifications in bold). Point positions are approximate visual readings from the source charts.</figcaption></figure>
 <p>Some hypotheses about the misclassifications highlighted on the right:</p>
 <p>1. Wealthy power plant owner Mr. Burns is misclassified as being in Downtown Abbey (instead of The Simpsons), a show that depicts elite society in Victorian England.</p>
 <p>2. Aristocratic (and arrogant) Mr. Darcy is misclassified as being in The Lord of the Rings (instead of Pride and Prejudice) for having a similar vocabulary to the wizard Gandalf.</p>
 <p>3. Mr. Carson is misclassified as being part of Pride and Prejudice (instead of Downtown Abbey), for presumably speaking more formally by virtue of being the head butler.</p>
-<figure><a href="figures/figure-p10-1.png"><img loading="lazy" src="figures/figure-p10-1.png" width="640" height="480" alt="Figure 7: When all dialogue for each media is compared to each other’s in aggregate, it’s reassuring that the cosine similarity between any two TF-IDF vectors is acceptably low."></a><figcaption>Figure 7: When all dialogue for each media is compared to each other’s in aggregate, it’s reassuring that the cosine similarity between any two TF-IDF vectors is acceptably low.</figcaption></figure>
+<figure class="native-figure"><div class="native-chart" data-chart="similarity"></div><figcaption>Figure 7: Media Cosine Similarity between media TF-IDF vectors. Values are approximate because the underlying matrix was unavailable.</figcaption></figure>
 <h3>Classification</h3>
 <p>A Naive Bayes Classifier was chosen because of the model’s efficient training on sparse matrices, assumed independence between features, and a track record of performing well on NLP tasks<span class="footnote"><sup><button type="button" popovertarget="note-3" aria-label="Reference 4">4</button></sup><span popover id="note-3" role="note"><a href="https://web.archive.org/web/20180604105217id_/http://onlinepresent.org/proceedings/vol111_2015/50.pdf">web.archive.org/web/20180604105217id_/http://onlinepresent.org/proceedings/vol111_2015/50.pdf</a></span></span> :</p>
 <p class="formula">P(Cₖ | x) = P(Cₖ) ∏ᵢ P(xᵢ | Cₖ) / P(x)</p>
@@ -105,9 +100,7 @@ TfidfVectorizer(ngram_range=(1, 3), max_df=0.99),
 SMOTE(random_state=random_state),
 MultinomialNB()
 )
-predicted_media = model.predict(X_test)</code></pre><details><summary>Source code</summary>
-<ul><li><a href="https://github.com/wluna01/isye-6740-project/blob/main/code/nb_classifier_within_media.py">Naive Bayes Classifier</a></li></ul>
-</details>
+predicted_media = model.predict(X_test)</code></pre>
 <h2>Results</h2>
 <h3>Classifying Dialogue</h3>
 <p>Model performance was evaluated by taking the average prediction rate across all speakers or media. This was to penalize any model that classified one show or speaker at a very high rate at the cost of classifying other categories at a low rate.</p>
@@ -125,7 +118,7 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <p>The implication of these results is that a higher prediction accuracy for a piece of media means that it has a more distinct style of dialogue, regardless of the speaker, compared to the other media.</p>
 <h4>Within Media</h4>
 <p>“Given a single line of dialogue from a specific TV show or film series, with what accuracy did the classifier successfully predict who said it:”</p>
-<div class="scroll"><table><caption>Table 3: Rick and Morty</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+<details class="result-table" open><summary>Rick and Morty · speaker accuracy</summary><div class="scroll"><table><caption>Table 3: Rick and Morty</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Beth</td><td>0.4516</td></tr>
 <tr><td>Jerry</td><td>0.2000</td></tr>
 <tr><td>Morty</td><td>0.3506</td></tr>
@@ -133,8 +126,8 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Rick</td><td>0.4744</td></tr>
 <tr><td>Summer</td><td>0.2381</td></tr>
 <tr><td>Overall</td><td>0.3627</td></tr>
-</tbody></table></div>
-<div class="scroll"><table><caption>Table 4: The Lord of the Rings</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+</tbody></table></div></details>
+<details class="result-table"><summary>The Lord of the Rings · speaker accuracy</summary><div class="scroll"><table><caption>Table 4: The Lord of the Rings</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Aragorn</td><td>0.2692</td></tr>
 <tr><td>Frodo</td><td>0.3846</td></tr>
 <tr><td>Gandalf</td><td>0.6739</td></tr>
@@ -142,8 +135,8 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Pippin</td><td>0.2941</td></tr>
 <tr><td>Sam</td><td>0.3659</td></tr>
 <tr><td>Overall</td><td>0.3745</td></tr>
-</tbody></table></div>
-<div class="scroll"><table><caption>Table 5: The Simpsons</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+</tbody></table></div></details>
+<details class="result-table"><summary>The Simpsons · speaker accuracy</summary><div class="scroll"><table><caption>Table 5: The Simpsons</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Bart Simpson</td><td>0.2107</td></tr>
 <tr><td>C. Montgomery Burns</td><td>0.4837</td></tr>
 <tr><td>Homer Simpson</td><td>0.5507</td></tr>
@@ -151,8 +144,8 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Marge Simpson</td><td>0.4239</td></tr>
 <tr><td>Moe Szyslak</td><td>0.4845</td></tr>
 <tr><td>Overall</td><td>0.3969</td></tr>
-</tbody></table></div>
-<div class="scroll"><table><caption>Table 6: Friends</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+</tbody></table></div></details>
+<details class="result-table"><summary>Friends · speaker accuracy</summary><div class="scroll"><table><caption>Table 6: Friends</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Chandler</td><td>0.2539</td></tr>
 <tr><td>Joey</td><td>0.3881</td></tr>
 <tr><td>Monica</td><td>0.3231</td></tr>
@@ -160,8 +153,8 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Rachel</td><td>0.3951</td></tr>
 <tr><td>Ross</td><td>0.2978</td></tr>
 <tr><td>Overall</td><td>0.3245</td></tr>
-</tbody></table></div>
-<div class="scroll"><table><caption>Table 7: Pride and Prejudice</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+</tbody></table></div></details>
+<details class="result-table"><summary>Pride and Prejudice · speaker accuracy</summary><div class="scroll"><table><caption>Table 7: Pride and Prejudice</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Elizabeth</td><td>0.2736</td></tr>
 <tr><td>Jane</td><td>0.3947</td></tr>
 <tr><td>Lydia</td><td>0.3871</td></tr>
@@ -169,8 +162,8 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Mr Darcy</td><td>0.3714</td></tr>
 <tr><td>Mrs Bennet</td><td>0.5306</td></tr>
 <tr><td>Overall</td><td>0.4026</td></tr>
-</tbody></table></div>
-<div class="scroll"><table><caption>Table 8: Downtown Abbey</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
+</tbody></table></div></details>
+<details class="result-table"><summary>Downtown Abbey · speaker accuracy</summary><div class="scroll"><table><caption>Table 8: Downtown Abbey</caption><thead><tr><th scope="col">Character</th><th scope="col">Accuracy</th></tr></thead><tbody>
 <tr><td>Anna</td><td>0.3267</td></tr>
 <tr><td>Cora, Countess Of Grantham</td><td>0.2857</td></tr>
 <tr><td>Lady Mary</td><td>0.2603</td></tr>
@@ -178,7 +171,7 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <tr><td>Mrs Hughes</td><td>0.2642</td></tr>
 <tr><td>Robert, Earl Of Grantham</td><td>0.2390</td></tr>
 <tr><td>Overall</td><td>0.3001</td></tr>
-</tbody></table></div>
+</tbody></table></div></details>
 <p>The average speaker prediction accuracy across all six pieces of media was thirty-six percent.</p>
 <h3>Assessing Speaker Variability</h3>
 <p>While building a classifier to predict the speaker of a line of dialogue is the technical culmination of this project, it’s only auxiliary for addressing the original motivation of measuring speaker distinctness.</p>
@@ -204,6 +197,7 @@ predicted_media = model.predict(X_test)</code></pre><details><summary>Source cod
 <p>3. Expand the dataset so that any piece of media can be compared to a benchmark for its type. While Figure 6 implies that everyone in Friends talks the same, it’s possible that Friends actually has a more diverse speaker vocabulary than most other American sitcoms. The inverse may also be true, that while the characters in Pride and Prejudice are dispersed on the chart, they may pale in comparison to other great works of literature like Anna Karenina or A Tale of Two Cities.</p>
 <p><a href="explore.html">Explore the interactive results</a> · <a href="paper.pdf">Download the paper (PDF)</a></p>
 
+<p class="paper-acknowledgement">Adapted from a paper written for a text mining and natural language processing class in 2023.</p>
 <h2 id="references">References</h2>
 <ol><li><a href="https://direct.mit.edu/coli/article/41/3/481/1519/Computational-Constancy-Measures-of-Texts-Yule-s-K">direct.mit.edu/coli/article/41/3/481/1519/Computational-Constancy-Measures-of-Texts-Yule-s-K</a></li><li><a href="https://statology.org/simpsons-diversity-index/">statology.org/simpsons-diversity-index/</a></li><li><a href="https://jstor.org/stable/30204514">jstor.org/stable/30204514</a></li><li><a href="https://web.archive.org/web/20180604105217id_/http://onlinepresent.org/proceedings/vol111_2015/50.pdf">web.archive.org/web/20180604105217id_/http://onlinepresent.org/proceedings/vol111_2015/50.pdf</a></li></ol>
 </main><footer><a href="../#projects">← All projects</a><a href="../#snowflake-notebooks-webinar">Next · Snowflake webinar →</a></footer></body></html>

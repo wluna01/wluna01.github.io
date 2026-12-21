@@ -30,6 +30,10 @@ nav {
   border-bottom: 3px double var(--line);
 }
 .home-mark { margin-right: auto; }
+.home-mark { display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
+.home-mark img { width: 34px; height: 34px; object-fit: contain; mix-blend-mode: normal; }
+.nav-summary { font: 13px/1.35 Georgia, "Times New Roman", serif; text-align: center; white-space: nowrap; }
+.nav-summary small { margin: 0 0 .15rem; font-size: 11px; }
 .mark { width: 48px; margin-right: auto; }
 a {
   display: inline-block;
@@ -42,14 +46,6 @@ nav a { color: var(--pine); text-decoration: none; }
 nav a svg { width: .65em; height: .65em; margin-left: .22em; }
 a:hover { color: #753216; text-decoration: underline 2px; }
 a:focus-visible { outline: 2px dashed var(--rust); outline-offset: 4px; }
-header {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 6%;
-  padding-block: clamp(42px, 5vw, 70px);
-}
-header { grid-template-columns: 45% 51%; gap: 4%; }
 h1, h2 {
   color: var(--pine);
   font: clamp(34px, 3.5vw, 46px)/1.08 var(--title);
@@ -59,11 +55,6 @@ h1, h2 {
 }
 h1 { font-size: min(5vw, 63px); }
 p { margin: .75em 0; text-wrap: pretty; }
-header p {
-  max-width: 39ch;
-  margin: 1em 0 0;
-  font-size: clamp(20px, 1.75vw, 23px);
-}
 .divider, small {
   color: var(--rust);
   font: bold 14px/1.5 "Courier New", monospace;
@@ -108,6 +99,11 @@ footer {
   gap: 2em 6%;
 }
 footer a { margin-left: auto; }
+.colophon-illustration {
+  margin: 0 auto 2rem;
+  width: min(300px, 45vw);
+}
+.colophon-illustration img { width: 100%; }
 @media (max-width: 800px) {
   .features, .archive { grid-template-columns: 1fr; gap: 1.6rem; }
   .features article + article, .archive article + article {
@@ -117,16 +113,16 @@ footer a { margin-left: auto; }
 }
 @media (max-width: 740px) {
   body { width: min(89%, 520px); font-size: 18px; }
-  nav { gap: 4vw; min-height: 67px; }
-  nav a { font-size: clamp(14px, 4vw, 17px); }
+  nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "brand linkedin" "work education"; align-items: center; gap: .8rem 1rem; min-height: 67px; padding-block: .8rem; }
+  nav a { font-size: clamp(13px, 3.4vw, 16px); }
+  .home-mark { grid-area: brand; margin: 0; }
+  .home-mark img { width: 28px; height: 28px; }
+  .nav-linkedin { grid-area: linkedin; justify-self: end; }
+  .nav-work { grid-area: work; }
+  .nav-education { grid-area: education; }
+  .nav-summary { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+  .nav-summary small { margin-bottom: .2rem; font-size: 10px; }
   .mark { width: 37px; }
-  header {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    padding-block: 36px;
-  }
-  h1 { font-size: min(11vw, 54px); }
-  header p { margin-top: .65em; font-size: 19px; }
   .archive { padding-block: 2em; }
   .archive h2 { font-size: 25px; }
   article a { margin-right: .8em; line-height: 2.1; }
