@@ -13,62 +13,54 @@
   </head>
   <body id="top">
     <span id="original-paper" aria-hidden="true"></span>
-    <nav>
-      <a class="home-mark" href="#top" aria-label="Will Luna, back to top">
-        Will Luna
-      </a>
-      <a href="#projects">Projects</a>
-      <a href="https://github.com/wluna01">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-      <a href="https://www.linkedin.com/in/willluna/">LinkedIn<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-    </nav>
-    <header class="cover"><h1>Will Luna</h1><img src="images/ink/fox-astronomer.svg" alt="A slender fox studies the crescent moon through a brass telescope."></header>
+    <header class="home-hero">
+      <div class="home-intro">
+        <h1>Will Luna</h1>
+        <div class="home-credentials">
+          <section>
+            <small>Work</small>
+            Data Engineer · Meta<br />
+            Analytics Engineer · Anaconda<br />
+            Data Analyst · Sanity
+          </section>
+          <section>
+            <small>Education</small>
+            MS Computer Science, Georgia Tech<br />
+            BA, Tufts University
+          </section>
+        </div>
+      </div>
+      <img class="home-illustration" src="images/ink/fox-astronomer.svg" alt="A slender fox studies the crescent moon through a brass telescope." />
+    </header>
+    <div class="divider" id="projects">Projects and Essays</div>
     <main>
-      <div class="divider" id="projects">Projects and Essays</div>
       <div class="features">
         <article id="grale---graded-reading-through-an-adaptive-language-environment">
           <small>GRALE · Adaptive reading</small>
-          <h2>Dynamic Graded readers with LLMs</h2>
-          <p>I presented a system to quickly learn vocabulary in a foreign language by simplifying the text of books people actually want to read.</p>
-          <a class="read" href="grale/">read the paper</a>
+          <a class="card-title" href="grale/"><h2>Dynamic Graded readers with LLMs</h2></a>
+          <p>What if we could pick up new words in a foreign language by reading its classics?</p>
         </article>
         <article id="paper-replication---predicting-icd-9-codes-from-clinical-text">
           <small>Replication</small>
-          <h2>Predicting ICD-9 codes from clinical text</h2>
+          <a class="card-title" href="icd-9/"><h2>Predicting ICD-9 codes from clinical text</h2></a>
           <p>
-            A paper replication comparing models that predict diagnosis codes from clinical notes.
+            A paper replication comparing models that predict diagnoses from doctors’ notes.
           </p>
-          <a class="read" href="icd-9/">read the paper</a>
         </article>
         <article id="speaker-attribution-in-written-dialogue">
           <small>Research</small>
-          <h2>Speaker Attribution in Written Dialogue</h2>
-          <p>
-            Can word choice reveal which character is speaking? A study of speaker attribution in
-            written dialogue.
-          </p>
-          <a class="read" href="speaker-attribution/">read the paper</a>
+          <a class="card-title" href="speaker-attribution/"><h2>Speaker Attribution in Written Dialogue</h2></a>
+          <p>Stylometry, applied to movies and sitcoms.</p>
         </article>
         <article id="snowflake-notebooks-webinar">
           <small>Snowflake · Webinar notebook</small>
           <h2>Polyglot notebooks in Snowflake</h2>
-          <p>I cohosted a Webinar with Snowflake to demonstrate the polyglot capabilities of their cloud notebooks.</p>
+          <p>I cohosted a webinar with Snowflake to demonstrate how tacking back and forth between Python and SQL can make growth accounting a breeze.</p>
           <div class="webinar-links"><a class="read" href="https://drive.google.com/file/d/1UsG7KTrmrV3roWW57z3CoKivohnhV1w_/view">watch the webinar</a><a href="https://github.com/Snowflake-Labs/sf-samples/blob/main/samples/notebooks/anaconda_webinar/anaconda_webinar_notebook.ipynb">view demo code</a></div>
         </article>
       </div>
     </main>
     <footer>
-      <div>
-        <small>Work</small>
-        Data Engineer · Meta<br />
-        Analytics Engineer · Anaconda<br />
-        Data Analyst · Sanity
-      </div>
-      <div>
-        <small>Education</small>
-        MS Computer Science, Georgia Tech
-        <br />
-        BA, Tufts University
-      </div>
       <a href="#top">Back to top ↑</a>
     </footer>
   </body>

@@ -11,7 +11,7 @@
 .paper td, .paper th { vertical-align: top; text-align: left; width: 50%; }
 .paper aside { font-size: .9em; }
 .paper p a { overflow-wrap: anywhere; }
-main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; }
+main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; clip-path: inset(2px); }
 .paper-cover + h2 { margin-top: 1em; }
 
 .footnote sup { line-height: 0; }
@@ -42,8 +42,34 @@ main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; }
 }
 main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 65vw); margin: 1.5rem auto; }
 .research td, .research th { width: auto; }
-.research figure img { max-width: 720px; margin-inline: auto; }
+.research figure img { display: block; width: min(100%, 680px); max-width: 100%; height: auto; margin-inline: auto; }
 .research figure a { margin-block: .6rem; }
 .research .formula { font-size: 1.08em; }
+.research .formula-display { display: flex; flex-direction: column; align-items: center; margin: 1.5rem 0; overflow-x: auto; text-align: center; }
+.research .formula-display math { display: block; width: fit-content; max-width: 100%; margin: 1rem auto; font-size: clamp(1.1rem, 2.4vw, 1.55rem); }
+.research .formula-display math + math { margin-top: 2rem; }
 .research ol { padding-inline-start: 1.5rem; }
 .research li { margin-block: .7em; }
+.paper-acknowledgement { margin-top: 2rem !important; font-size: .92em; color: var(--muted, #6d5b47); }
+.paper .native-chart { width: 100%; }
+.paper .native-chart svg { display: block; width: min(100%, 720px); height: auto; margin: 0 auto; }
+.paper .native-figure figcaption { max-width: 720px; margin-inline: auto; }
+.paper .result-table { margin-block: 1rem; border-top: 1px solid var(--line, #d7c8a7); border-bottom: 1px solid var(--line, #d7c8a7); }
+.paper .result-table summary { padding: .75rem .25rem; cursor: pointer; font: italic 1.15rem/1.4 Georgia, serif; color: var(--ink, #352d22); }
+.paper .result-table[open] summary { border-bottom: 1px solid var(--line, #d7c8a7); }
+.paper .result-table .scroll { padding: .25rem .5rem .75rem; }
+
+.native-chart-figure { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1rem; }
+.native-chart-figure figcaption { grid-column: 1 / -1; }
+.native-chart { min-width: 0; padding: .5rem; background: #fff; }
+.native-chart svg { display: block; width: 100%; height: auto; }
+.paper-acknowledgement { margin-top: 2.5rem !important; color: var(--muted, #766a59); font-style: italic; }
+@media (max-width: 720px) { .native-chart-figure { grid-template-columns: minmax(0, 1fr); } }
+.paper .chart-pair .native-chart { margin-block: 1rem; }
+.paper .pca-point { cursor: pointer; outline: none; }
+.paper .pca-point .pca-label { display: none; pointer-events: none; paint-order: stroke; stroke: #fffdf8; stroke-width: 3px; stroke-linejoin: round; }
+.paper .pca-point.is-bold .pca-label,
+.paper .pca-point:hover .pca-label,
+.paper .pca-point:focus .pca-label,
+.paper .pca-point.is-pinned .pca-label { display: block; }
+.paper .pca-point:focus circle { stroke: var(--rust, #913e29); stroke-width: 2px; }
