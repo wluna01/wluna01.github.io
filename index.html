@@ -9,7 +9,7 @@
       content="Will Luna, data engineer at Meta. Selected projects in data engineering, language technology and visualization."
     />
     <link rel="icon" href="images/woodland/moon.svg" />
-    <link rel="stylesheet" href="portfolio.css?v=text-projects-2" />
+    <link rel="stylesheet" href="portfolio.css?v=four-projects" />
   </head>
   <body id="top">
     <span id="original-paper" aria-hidden="true"></span>
@@ -21,47 +21,23 @@
       <a href="https://github.com/wluna01">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
       <a href="https://www.linkedin.com/in/willluna/">LinkedIn<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     </nav>
-    <header>
-      <div>
-        <h1>Hi, I’m Will Luna.</h1>
-        <p>
-          I’m a data engineer at Meta. My projects explore how things change over time,
-          from a reader learning a word to a customer returning after a year away.
-        </p>
-      </div>
-      <img src="images/ink/cover.jpg" width="1200" height="800" alt="A mouse in a library cloak holds a red thread that a bluebird carries across an open book." />
-    </header>
+    <header class="cover"><h1>Will Luna</h1><img src="images/ink/fox-astronomer.jpg" alt="A slender fox studies the crescent moon through a brass telescope."></header>
     <main>
       <div class="divider" id="projects">Selected projects</div>
       <div class="features">
         <article id="grale---graded-reading-through-an-adaptive-language-environment">
           <small>GRALE · Adaptive reading</small>
           <h2>Which word should a reader see next?</h2>
-          <p>
-            GRALE checks which words a reader is due to practice. A SQL query pairs one of
-            those words with familiar vocabulary to guide a rewrite of the next passage.
-          </p>
-          <a class="read" href="grale/">Read the paper</a>
+          <p>I presented a system to quickly learn vocabulary in a foreign language by simplifying the text of books people actually want to read.</p>
+          <a class="read" href="grale/">read the paper</a>
         </article>
-        <article id="snowflake-notebooks-webinar">
-          <small>Snowflake · Webinar notebook</small>
-          <h2>The missing year in a customer’s history</h2>
-          <p>
-            A customer spends $80, skips a year, then spends $120. Without a row for the quiet year,
-            a return looks like growth. Here’s how the notebook tells them apart.
-          </p>
-          <a class="read" href="snowflake/">Explore the notebook</a>
-        </article>
-      </div>
-      <div class="divider" id="more">More projects</div>
-      <div class="archive">
         <article id="paper-replication---predicting-icd-9-codes-from-clinical-text">
           <small>Replication</small>
           <h2>Predicting ICD-9 codes</h2>
           <p>
             A paper replication comparing models that predict diagnosis codes from clinical notes.
           </p>
-          <a class="read" href="icd-9/">Compare the results</a>
+          <a class="read" href="icd-9/">read the paper</a>
         </article>
         <article id="speaker-attribution-in-written-dialogue">
           <small>Research</small>
@@ -70,27 +46,20 @@
             Can word choice reveal which character is speaking? A study of speaker attribution in
             written dialogue.
           </p>
-          <a class="read" href="speaker-attribution/">Explore the dialogue</a>
+          <a class="read" href="speaker-attribution/">read the paper</a>
         </article>
-        <article id="resurrecting-the-billboard-top-100">
-          <small>Visualization</small>
-          <h2>Billboard comebacks</h2>
-          <p>
-            A look at songs that returned to the Billboard Hot 100 after dropping off the chart.
-          </p>
-          <a class="read" href="billboard/">Explore the charts</a>
-        </article>
-        <article id="mapping-furniture-donations-in-greater-toronto">
-          <small>Mapping</small>
-          <h2>Toronto furniture donations</h2>
-          <p>Two maps of where Toronto residents gave and received furniture.</p>
-          <a class="read" href="furniture-bank/">Explore the maps</a>
+        <article id="snowflake-notebooks-webinar">
+          <small>Snowflake · Webinar notebook</small>
+          <h2>Polyglot notebooks in Snowflake</h2>
+          <p>I cohosted a Webinar with Snowflake to demonstrate the polyglot capabilities of their cloud notebooks.</p>
+          <div class="webinar-links"><a class="read" href="https://drive.google.com/file/d/1UsG7KTrmrV3roWW57z3CoKivohnhV1w_/view">watch the webinar</a><a href="https://github.com/Snowflake-Labs/sf-samples/blob/main/samples/notebooks/anaconda_webinar/anaconda_webinar_notebook.ipynb">view demo code</a></div>
         </article>
       </div>
     </main>
     <footer>
       <div>
-        <small>Previously</small>
+        <small>Work</small>
+        Data Engineer · Meta<br />
         Analytics Engineer · Anaconda<br />
         Data Analyst · Sanity
       </div>

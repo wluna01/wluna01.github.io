@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Predicting ICD-9 codes · Can a model use a reference book? — Will Luna</title>
+    <meta name="description" content="A clinical note might mention a diagnosis only in passing. Would giving a classifier a description of the disease help it pick the right billing code?">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css?v=transparent-plates">
+    <link rel="stylesheet" href="../story.css">
+    <script src="explore.js" defer></script>
+  </head>
+  <body id="top">
+    <span id="original-paper" aria-hidden="true"></span>
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <header>
+      <div>
+        <small>ICD-9 · Replication study</small>
+        <h1>Can a model use a reference book?</h1>
+        <p>A clinical note might mention a diagnosis only in passing. Would giving a classifier a description of the disease help it pick the right billing code?</p>
+      </div>
+      <img class="project-plate" src="../images/ink/hare-physician.svg" alt="A slender hare places a heart specimen in an apothecary cabinet.">
+    </header>
+    <main>
+      <div class="divider">One · The question</div>
+<p class="note">By Will Luna and Nicholas Jaramishian · CSE 6250</p>
+<p>In a hospital, a coder reads a discharge summary and turns the diagnoses into a set of standardized codes. Common conditions give a model thousands of examples to learn from. A rare condition may leave it with only a handful.</p>
+<p>In 2019, <a href="https://doi.org/10.1145/3308558.3313485">Tian Bai and Slobodan Vucetic</a> proposed a way to fill the gap. Alongside a model trained on clinical notes, they trained a second network to look for similarities between the notes and Wikipedia descriptions of each diagnosis. They called this Knowledge Source Integration, or KSI.</p>
+<p>Their results showed a gain for every model. We tried to reproduce that finding, then asked what would happen if we expanded the list of diagnoses.</p>
+<div class="divider">Two · The experiment</div>
+<h2>One visit, many possible codes</h2>
+<p>We started with 59,652 discharge summaries from <a href="https://physionet.org/content/mimiciii/1.4/">MIMIC-III</a>. Combining notes for each hospital visit left 52,722 records. We reduced the ICD-9 codes to three digits. Of the 942 distinct codes, the original Wikipedia collection covered 344.</p>
+<p>For each visit, the model ranked the possible codes. <strong>Top-10 recall</strong> measures the share of the assigned codes that appear among its ten highest predictions. If three of four assigned codes make the list, recall for that visit is 75%.</p>
+<details><summary>Five baselines and the knowledge network</summary>
+<p><strong>LR</strong> uses logistic regression on a bag of words. The recurrent model (<strong>RNN</strong>) uses an LSTM and max pooling. <strong>RNNatt</strong> replaces pooling with attention. The convolutional network (<strong>CNN</strong>) searches for short word patterns. <strong>CAML</strong> uses convolution and attention to find evidence for each label.</p>
+<p>Each baseline makes its own predictions. In the KSI version, a second branch compares the clinical text with the reference descriptions. The two branches combine their scores before the sigmoid activation. We trained each model from scratch.</p>
+</details>
+<details><summary>Preprocessing, training and test loss</summary>
+<p>We lowercased the text and removed punctuation, stop words, numeric-only tokens and words seen fewer than ten times. The random split assigned 70% of visits to training, 10% to validation and 20% to testing.</p>
+<p>We refactored the original code for PyTorch 2.5.1 and implemented the missing logistic regression baseline. We used H100 GPUs, Adam with a learning rate of 0.001, binary cross-entropy and batches of 32. After five epochs without an improvement in validation recall, we stopped and kept the best weights.</p>
+<div class="scroll"><table><caption>Table I · Training time in minutes for 344 and 541 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">KSI</th><th scope="col">541 base</th><th scope="col">541 KSI</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>3</td><td>2</td><td>4</td><td>3</td></tr>
+<tr><th scope="row">RNN</th><td>25</td><td>4</td><td>33</td><td>7</td></tr>
+<tr><th scope="row">RNNatt</th><td>16</td><td>4</td><td>22</td><td>7</td></tr>
+<tr><th scope="row">CNN</th><td>3</td><td>1</td><td>3</td><td>4</td></tr>
+<tr><th scope="row">CAML</th><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+</tbody></table></div><div class="scroll"><table><caption>Table II · Test loss on 344 codes. Lower is better.</caption><thead><tr><th scope="col">Model</th><th scope="col">Orig. base</th><th scope="col">Orig. KSI</th><th scope="col">Our base</th><th scope="col">Our KSI</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>.048</td><td>.055</td><td>.036</td><td>.039</td></tr>
+<tr><th scope="row">RNN</th><td>.032</td><td>.030</td><td>.047</td><td>.038</td></tr>
+<tr><th scope="row">RNNatt</th><td>.035</td><td>.033</td><td>.035</td><td>.038</td></tr>
+<tr><th scope="row">CNN</th><td>.040</td><td>.039</td><td>.040</td><td>.039</td></tr>
+<tr><th scope="row">CAML</th><td>.032</td><td>.032</td><td>.033</td><td>.040</td></tr>
+</tbody></table></div>
+</details>
+<div class="divider">Three · Results</div>
+<h2>The result that changed direction</h2>
+<p>Look at CAML. The published result rose from 80.6% to 81.4% with KSI. Our baseline was close, at 80.4%. When we added KSI, recall fell to 67.8%.</p>
+<figure>
+  <figcaption>What did the reference text add?</figcaption>
+  <div class="choices" role="group" aria-label="Experiment"><button aria-pressed="false">Published</button><button aria-pressed="true">Replication</button><button aria-pressed="false">Expanded</button></div>
+  <div aria-live="polite"><div data-trial><div class="scroll"><table><caption>Bai and Vucetic · 344 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">KSI</th><th scope="col">Change (pp)</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>0.724</td><td>0.738</td><td><span class="delta" style="--shift:3.78%" data-gain="1"><b>+1.4</b></span></td></tr>
+<tr><th scope="row">RNN</th><td>0.772</td><td>0.798</td><td><span class="delta" style="--shift:7.02%" data-gain="1"><b>+2.6</b></span></td></tr>
+<tr><th scope="row">RNNatt</th><td>0.791</td><td>0.802</td><td><span class="delta" style="--shift:2.97%" data-gain="1"><b>+1.1</b></span></td></tr>
+<tr><th scope="row">CNN</th><td>0.753</td><td>0.775</td><td><span class="delta" style="--shift:5.94%" data-gain="1"><b>+2.2</b></span></td></tr>
+<tr><th scope="row">CAML</th><td>0.806</td><td>0.814</td><td><span class="delta" style="--shift:2.16%" data-gain="1"><b>+0.8</b></span></td></tr>
+</tbody></table></div></div><div data-trial><div class="scroll"><table><caption>Our replication · 344 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">KSI</th><th scope="col">Change (pp)</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>0.746</td><td>0.693</td><td><span class="delta" style="--shift:14.31%" data-gain="0"><b>-5.3</b></span></td></tr>
+<tr><th scope="row">RNN</th><td>0.649</td><td>0.696</td><td><span class="delta" style="--shift:12.69%" data-gain="1"><b>+4.7</b></span></td></tr>
+<tr><th scope="row">RNNatt</th><td>0.804</td><td>0.696</td><td><span class="delta" style="--shift:29.16%" data-gain="0"><b>-10.8</b></span></td></tr>
+<tr><th scope="row">CNN</th><td>0.749</td><td>0.688</td><td><span class="delta" style="--shift:16.47%" data-gain="0"><b>-6.1</b></span></td></tr>
+<tr><th scope="row">CAML</th><td>0.804</td><td>0.678</td><td><span class="delta" style="--shift:34.02%" data-gain="0"><b>-12.6</b></span></td></tr>
+</tbody></table></div></div><div data-trial><div class="scroll"><table><caption>Our expanded set · 541 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">Base</th><th scope="col">KSI</th><th scope="col">Change (pp)</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>0.634</td><td>0.542</td><td><span class="delta" style="--shift:24.84%" data-gain="0"><b>-9.2</b></span></td></tr>
+<tr><th scope="row">RNN</th><td>0.545</td><td>0.536</td><td><span class="delta" style="--shift:2.43%" data-gain="0"><b>-0.9</b></span></td></tr>
+<tr><th scope="row">RNNatt</th><td>0.683</td><td>0.538</td><td><span class="delta" style="--shift:39.15%" data-gain="0"><b>-14.5</b></span></td></tr>
+<tr><th scope="row">CNN</th><td>0.644</td><td>0.540</td><td><span class="delta" style="--shift:28.08%" data-gain="0"><b>-10.4</b></span></td></tr>
+<tr><th scope="row">CAML</th><td>0.702</td><td>0.526</td><td><span class="delta" style="--shift:47.52%" data-gain="0"><b>-17.6</b></span></td></tr>
+</tbody></table></div></div></div>
+  <p class="note">Tables III and IV · Change is KSI minus baseline in percentage points. Bars to the left indicate a loss. Bars to the right indicate a gain.</p>
+</figure>
+<p>In our 344-code run, only the plain RNN improved. Its recall rose by 4.7 percentage points. In the 541-code run, all five models lost ground when we added the reference text.</p>
+<details><summary>Inspect the training curves</summary>
+<p>Training loss is blue and validation recall is orange. Look for the point where recall stops improving while the model continues to fit the training set. Select a plot for the original size.</p>
+<h3>Recurrent model with attention</h3>
+<a class="plot" href="attention.png"><img loading="lazy" width="1000" height="500" src="attention.png" alt="Training loss and validation recall for the attention model alone."></a>
+<a class="plot" href="attention-ksi.png"><img loading="lazy" width="1000" height="500" src="attention-ksi.png" alt="With KSI, validation recall peaks early and falls as training continues."></a>
+<h3>Convolutional attention model</h3>
+<a class="plot" href="caml.png"><img loading="lazy" width="1000" height="500" src="caml.png" alt="CAML without KSI. Validation recall approaches a plateau."></a>
+<a class="plot" href="caml-ksi.png"><img loading="lazy" width="1000" height="500" src="caml-ksi.png" alt="CAML with KSI. Validation recall declines after its peak."></a>
+</details>
+<div class="divider">Four · A second check</div>
+<h2>Had Wikipedia changed the result?</h2>
+<p>The original researchers shared their processed text but omitted the collection code. We reconstructed the process and found descriptions for 541 codes. The new entries tended to be longer.</p>
+<figure>
+<a class="plot" href="word-counts.png"><img width="846" height="635" src="word-counts.png" alt="Distribution of words per Wikipedia disease entry in February 2019 and November 2024. The newer distribution has a longer right tail."></a>
+<p class="note">Figure 1 · Words per disease entry. Blue shows February 2019 and orange shows November 2024.</p>
+</figure>
+<p>Expanding the set makes prediction harder. To isolate the change in wording, we held the list at 344 codes and swapped only the reference collection.</p>
+<div class="scroll"><table><caption>Table V · KSI recall on the same 344 codes</caption><thead><tr><th scope="col">Model</th><th scope="col">2019 text</th><th scope="col">Updated text</th></tr></thead>
+<tbody><tr><th scope="row">LR</th><td>.693</td><td>.701</td></tr>
+<tr><th scope="row">RNN</th><td>.696</td><td>.693</td></tr>
+<tr><th scope="row">RNNatt</th><td>.696</td><td>.696</td></tr>
+<tr><th scope="row">CNN</th><td>.688</td><td>.689</td></tr>
+<tr><th scope="row">CAML</th><td>.678</td><td>.685</td></tr>
+</tbody></table></div>
+<p>No model moved by more than 0.8 percentage points. The updated text alone seems unlikely to explain the gap between the published result and ours.</p>
+<h2>What remains unresolved</h2>
+<p>The original data split had no fixed seed. We also had to repair the authors’ implementation, and the code for the ablation experiments was missing. We can’t separate the effects of those changes from the effect of a different split.</p>
+<p>Rare diagnoses motivated the project, yet aggregate recall gives a limited view of them. In the original study, frequent conditions such as diabetes produced recognizable phrases. For polio, a much rarer diagnosis, the strongest phrases often had little connection to the disease. We did not rerun those interpretability experiments.</p>
+<p>A useful next test would repeat each comparison on the same set of seeded splits and report recall by code frequency. That would show whether the reference text helps the cases with the fewest training examples even when the overall score falls.</p>
+      <div class="divider" id="sources">Original work</div>
+      <details class="recording">
+        <summary>Watch the presentation video</summary>
+        <iframe src="https://drive.google.com/file/d/1qPp-eOMebVtvs7e72K-F63vYiY_nanGP/preview" title="Presentation video" loading="lazy" allowfullscreen></iframe>
+        <p class="note"><a href="https://drive.google.com/file/d/1qPp-eOMebVtvs7e72K-F63vYiY_nanGP/view">Open the recording in Google Drive</a> if the player is unavailable.</p>
+      </details>
+      <div class="resources">
+        <a href="paper.pdf">Full paper (PDF · 7 pages)</a>
+        <a href="https://github.com/tiantiantu/KSI">Original KSI code</a>
+      </div>
+    </main>
+    <footer>
+      <a href="../#paper-replication---predicting-icd-9-codes-from-clinical-text">← All projects</a>
+      <a href="../speaker-attribution/">Next · Speaker attribution →</a>
+    </footer>
+  </body>
+</html>

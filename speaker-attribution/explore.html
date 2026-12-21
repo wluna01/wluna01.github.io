@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Speaker attribution · Who said that? — Will Luna</title>
+    <meta name="description" content="Take the names off a page of dialogue. Can you tell which story you’re reading? Can you tell which character is speaking?">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css?v=transparent-plates">
+    <link rel="stylesheet" href="../story.css">
+    <script src="explore.js" defer></script>
+  </head>
+  <body id="top">
+    <span id="original-paper" aria-hidden="true"></span>
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <header>
+      <div>
+        <small>Speaker attribution · Fall 2023</small>
+        <h1>Who said that?</h1>
+        <p>Take the names off a page of dialogue. Can you tell which story you’re reading? Can you tell which character is speaking?</p>
+      </div>
+      <img class="project-plate" src="../images/ink/doe-player.svg" alt="A slender doe holds a theater mask up to her face.">
+    </header>
+    <main>
+      <div class="divider">One · Two guesses</div>
+<p>Imagine handing a writer a script with every character’s name crossed out. If you can swap two characters’ lines without anyone noticing, how distinct are their voices?</p>
+<blockquote>“I asked for the news, not the weather.”</blockquote>
+<details><summary>Who said it?</summary><p>Phoebe, in <em>Friends</em>. This line comes from the sample corpus in Table 1 of the paper.</p></details>
+<p>I collected lines from six works and kept the six most frequent speakers from each. I asked a classifier to make two guesses. First, which of the six works does a line come from? Then, given the work, which of its six characters said it?</p>
+<figure>
+  <figcaption>Identifying the work</figcaption>
+  <div class="bar"><span>Pride and Prejudice</span><span class="track"><i style="width:78.15%"></i></span><b>78.15%</b></div>
+<div class="bar"><span>Friends</span><span class="track"><i style="width:76.64%"></i></span><b>76.64%</b></div>
+<div class="bar"><span>Downton Abbey</span><span class="track"><i style="width:71.54%"></i></span><b>71.54%</b></div>
+<div class="bar"><span>The Simpsons</span><span class="track"><i style="width:63.31%"></i></span><b>63.31%</b></div>
+<div class="bar"><span>The Lord of the Rings</span><span class="track"><i style="width:60.34%"></i></span><b>60.34%</b></div>
+<div class="bar"><span>Rick and Morty</span><span class="track"><i style="width:53.41%"></i></span><b>53.41%</b></div>
+  <p class="note">Table 2 · Share of lines correctly identified for each work. The paper reports 67.23% across works, giving each work equal weight.</p>
+</figure>
+<h2>A familiar world, an unfamiliar speaker</h2>
+<p>The model recognized a line from <em>Friends</em> more than three times out of four. Give it six friends to choose from and it identified the speaker less than a third of the time.</p>
+<figure>
+  <figcaption>Identifying the speaker</figcaption>
+  <label>Choose a cast <select><option>Pride and Prejudice</option><option>Friends</option><option>Downton Abbey</option><option>The Simpsons</option><option>The Lord of the Rings</option><option>Rick and Morty</option></select></label>
+  <div aria-live="polite"><section data-cast><h3>Pride and Prejudice</h3><div class="bar"><span>Elizabeth</span><span class="track"><i style="width:27.36%"></i></span><b>27.36%</b></div>
+<div class="bar"><span>Jane</span><span class="track"><i style="width:39.47%"></i></span><b>39.47%</b></div>
+<div class="bar"><span>Lydia</span><span class="track"><i style="width:38.71%"></i></span><b>38.71%</b></div>
+<div class="bar"><span>Mr Bennet</span><span class="track"><i style="width:45.83%"></i></span><b>45.83%</b></div>
+<div class="bar"><span>Mr Darcy</span><span class="track"><i style="width:37.14%"></i></span><b>37.14%</b></div>
+<div class="bar"><span>Mrs Bennet</span><span class="track"><i style="width:53.06%"></i></span><b>53.06%</b></div><p>Average across speakers · <strong>40.26%</strong></p></section><section data-cast><h3>Friends</h3><div class="bar"><span>Chandler</span><span class="track"><i style="width:25.39%"></i></span><b>25.39%</b></div>
+<div class="bar"><span>Joey</span><span class="track"><i style="width:38.81%"></i></span><b>38.81%</b></div>
+<div class="bar"><span>Monica</span><span class="track"><i style="width:32.31%"></i></span><b>32.31%</b></div>
+<div class="bar"><span>Phoebe</span><span class="track"><i style="width:28.87%"></i></span><b>28.87%</b></div>
+<div class="bar"><span>Rachel</span><span class="track"><i style="width:39.51%"></i></span><b>39.51%</b></div>
+<div class="bar"><span>Ross</span><span class="track"><i style="width:29.78%"></i></span><b>29.78%</b></div><p>Average across speakers · <strong>32.45%</strong></p></section><section data-cast><h3>Downton Abbey</h3><div class="bar"><span>Anna</span><span class="track"><i style="width:32.67%"></i></span><b>32.67%</b></div>
+<div class="bar"><span>Cora, Countess of Grantham</span><span class="track"><i style="width:28.57%"></i></span><b>28.57%</b></div>
+<div class="bar"><span>Lady Mary</span><span class="track"><i style="width:26.03%"></i></span><b>26.03%</b></div>
+<div class="bar"><span>Mr Carson</span><span class="track"><i style="width:42.45%"></i></span><b>42.45%</b></div>
+<div class="bar"><span>Mrs Hughes</span><span class="track"><i style="width:26.42%"></i></span><b>26.42%</b></div>
+<div class="bar"><span>Robert, Earl of Grantham</span><span class="track"><i style="width:23.90%"></i></span><b>23.90%</b></div><p>Average across speakers · <strong>30.01%</strong></p></section><section data-cast><h3>The Simpsons</h3><div class="bar"><span>Bart Simpson</span><span class="track"><i style="width:21.07%"></i></span><b>21.07%</b></div>
+<div class="bar"><span>C. Montgomery Burns</span><span class="track"><i style="width:48.37%"></i></span><b>48.37%</b></div>
+<div class="bar"><span>Homer Simpson</span><span class="track"><i style="width:55.07%"></i></span><b>55.07%</b></div>
+<div class="bar"><span>Lisa Simpson</span><span class="track"><i style="width:22.81%"></i></span><b>22.81%</b></div>
+<div class="bar"><span>Marge Simpson</span><span class="track"><i style="width:42.39%"></i></span><b>42.39%</b></div>
+<div class="bar"><span>Moe Szyslak</span><span class="track"><i style="width:48.45%"></i></span><b>48.45%</b></div><p>Average across speakers · <strong>39.69%</strong></p></section><section data-cast><h3>The Lord of the Rings</h3><div class="bar"><span>Aragorn</span><span class="track"><i style="width:26.92%"></i></span><b>26.92%</b></div>
+<div class="bar"><span>Frodo</span><span class="track"><i style="width:38.46%"></i></span><b>38.46%</b></div>
+<div class="bar"><span>Gandalf</span><span class="track"><i style="width:67.39%"></i></span><b>67.39%</b></div>
+<div class="bar"><span>Merry</span><span class="track"><i style="width:25.93%"></i></span><b>25.93%</b></div>
+<div class="bar"><span>Pippin</span><span class="track"><i style="width:29.41%"></i></span><b>29.41%</b></div>
+<div class="bar"><span>Sam</span><span class="track"><i style="width:36.59%"></i></span><b>36.59%</b></div><p>Average across speakers · <strong>37.45%</strong></p></section><section data-cast><h3>Rick and Morty</h3><div class="bar"><span>Beth</span><span class="track"><i style="width:45.16%"></i></span><b>45.16%</b></div>
+<div class="bar"><span>Jerry</span><span class="track"><i style="width:20.00%"></i></span><b>20.00%</b></div>
+<div class="bar"><span>Morty</span><span class="track"><i style="width:35.06%"></i></span><b>35.06%</b></div>
+<div class="bar"><span>Pickle Rick</span><span class="track"><i style="width:46.15%"></i></span><b>46.15%</b></div>
+<div class="bar"><span>Rick</span><span class="track"><i style="width:47.44%"></i></span><b>47.44%</b></div>
+<div class="bar"><span>Summer</span><span class="track"><i style="width:23.81%"></i></span><b>23.81%</b></div><p>Average across speakers · <strong>36.27%</strong></p></section></div>
+  <p class="note">Tables 3–8 · Each bar runs from zero to 100%. A uniform guess among six characters would average 16.7%.</p>
+</figure>
+<p>Across all six works, speaker accuracy averaged about 36%. Gandalf stood out at 67.39%. In the same story, the model recognized Merry only 25.93% of the time. An average can hide how unevenly a classifier hears the cast.</p>
+<div class="divider">Two · What makes a voice?</div>
+<h2>From rhythm to vocabulary</h2>
+<p>I started with two measures of vocabulary diversity, Yule’s K and Simpson’s D. I also looked at the lengths of words and sentences. The distributions overlapped enough that a classifier using those lengths guessed the right work about 15% of the time, roughly what you might expect from chance.</p>
+<p>Word choice carried more information. I used TF-IDF to give extra weight to words and short phrases that appear often in one document but rarely across the others. Phrases of up to three words let the model pick up recurring expressions.</p>
+<figure>
+  <figcaption>Where the characters cluster</figcaption>
+  <a class="plot" href="clusters.png"><img width="640" height="480" src="clusters.png" alt="A projection of vocabulary into two dimensions. The six Friends characters form a tight group at bottom right."></a>
+  <p class="note">Figure 6 · Each point represents a character. Two principal components compress the vocabulary into a plane. Select the figure to enlarge it.</p>
+  <details><summary>See the labels and model clusters</summary><a class="plot" href="vocabulary.png"><img loading="lazy" width="640" height="480" src="vocabulary.png" alt="K-means clusters labelled by character. Mr Darcy appears beside Gandalf and the Friends characters are bunched in the lower right."></a></details>
+</figure>
+<p class="note">The original chart labels Downton Abbey as “Downtown Abbey.” The character names in the second plot show the model’s clusters.</p>
+<p>On this projection, the six friends crowd into a corner. Mr. Darcy sits near Gandalf, despite the distance between their fictional worlds. That makes an interesting question for a writer. How much of a voice comes from the character, and how much from the world the author built around them?</p>
+<details>
+  <summary>How the classifier worked</summary>
+  <p>The experiment held out 20% of the dialogue for testing. The pipeline used TF-IDF features for one-, two- and three-word sequences, with maximum document frequency set to 0.99. It applied SMOTE to balance classes and fitted a multinomial Naive Bayes classifier.</p>
+  <p>For evaluation, I averaged the fraction correctly predicted for each class. This gives a less talkative character the same influence as the lead. The clustering plot was an exploratory view, separate from the line-level classification test.</p>
+</details>
+<h2>What a writer can take away</h2>
+<p>A character can sound distinctive because of a place name or a subject only they discuss. Two people may share a vocabulary and still disagree in every conversation. Before calling a voice distinctive, I’d try masking proper names and testing on entire unseen episodes. Then I’d ask a writer to read the lines the model mixed up.</p>
+      <div class="divider" id="sources">Original work</div>
+      <div class="resources">
+        <a href="paper.pdf">Full paper (PDF · 15 pages)</a>
+        <a href="https://github.com/wluna01/isye-6740-project/tree/main/code">Project code</a>
+        
+      </div>
+    </main>
+    <footer>
+      <a href="../#speaker-attribution-in-written-dialogue">← All projects</a>
+      <a href="../#snowflake-notebooks-webinar">Next · Snowflake webinar →</a>
+    </footer>
+  </body>
+</html>

@@ -40,3 +40,10 @@ main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; }
   box-shadow: 0 3px 14px #352d221f;
   font: 1rem/1.45 Georgia, serif;
 }
+main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 65vw); margin: 1.5rem auto; }
+.research td, .research th { width: auto; }
+.research figure img { max-width: 720px; margin-inline: auto; }
+.research figure a { margin-block: .6rem; }
+.research .formula { font-size: 1.08em; }
+.research ol { padding-inline-start: 1.5rem; }
+.research li { margin-block: .7em; }

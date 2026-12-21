@@ -141,3 +141,9 @@ img[src*="images/ink/"] {
   mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
   mask-composite: intersect;
 }
+.cover { grid-template-columns: 1fr auto; max-width: 740px; margin: auto; padding-block: 1.5rem; }
+.cover img { width: clamp(140px, 22vw, 245px); }
+.features article { position: relative; }
+.features .read::after { content: ""; position: absolute; inset: 0; }
+.webinar-links { margin-top: auto; }
+.webinar-links a + a { position: relative; }
