@@ -1,0 +1,49 @@
+.paper { margin: 3rem auto; overflow-wrap: break-word; }
+.paper-title { font-size: clamp(2.5rem, 5vw, 3.6rem); }
+.paper-summary { font-size: clamp(1.2rem, 2vw, 1.45rem); }
+.paper h2 { margin-top: 2em; }
+.paper h3, .paper h4 { margin-top: 1.6em; }
+.paper p { margin-block: 1em; }
+.paper figure { padding-inline: 0; background: transparent; }
+.paper figure a { display: block; }
+.paper figure img { mix-blend-mode: normal; }
+.paper figcaption { margin: .8rem 0 0; font: italic 1rem/1.5 Georgia, serif; }
+.paper td, .paper th { vertical-align: top; text-align: left; width: 50%; }
+.paper aside { font-size: .9em; }
+.paper p a { overflow-wrap: anywhere; }
+main.paper > .paper-cover { width: min(100%, 460px); margin-inline: auto; }
+.paper-cover + h2 { margin-top: 1em; }
+
+.footnote sup { line-height: 0; }
+.footnote button {
+  padding: .25em .3em;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--rust);
+  font: inherit;
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.footnote [popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(20rem, calc(100vw - 24px));
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 14px #352d221f;
+  font: 1rem/1.45 Georgia, serif;
+}
+main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 65vw); margin: 1.5rem auto; }
+.research td, .research th { width: auto; }
+.research figure img { max-width: 720px; margin-inline: auto; }
+.research figure a { margin-block: .6rem; }
+.research .formula { font-size: 1.08em; }
+.research ol { padding-inline-start: 1.5rem; }
+.research li { margin-block: .7em; }

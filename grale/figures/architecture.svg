@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 510" role="img" aria-labelledby="title desc">
+  <title id="title">How GRALE rewrites a passage</title>
+  <desc id="desc">Selecting a word returns its definition and creates a flashcard. Continuing records known words. The rewrite uses these words, the original passage and unknown words due for review, then returns to the reader.</desc>
+  <style>
+    text { font-family: Baskerville, Georgia, serif; font-size: 20px; text-anchor: middle; fill: #352d22; }
+    .edge { fill: none; stroke: #695743; stroke-width: 1.6; marker-end: url(#arrow); }
+    .step { fill: #f7ecd7; stroke: #907a5f; }
+    .action { fill: #f3e0cd; stroke: #913e29; }
+    .store { fill: #eae3d2; stroke: #806d55; }
+    .step, .action, .store { stroke-width: 1.4; }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto"><path fill="#695743" d="M0 0 10 4 0 8 2.5 4Z"/></marker></defs>
+  <path class="edge" d="M145 61H208"/>
+  <path class="edge" d="M355 61H415"/>
+  <path class="edge" d="M580 61H652"/>
+  <path class="edge" d="M282 99V160"/>
+  <path class="edge" d="M210 177L147 97"/>
+  <path class="edge" d="M79 99V163"/>
+  <path class="edge" d="M79 248V334"/>
+  <path class="edge" d="M151 398H209"/>
+  <path class="edge" d="M356 398H454"/>
+  <path class="edge" d="M737 276V333"/>
+  <path class="edge" d="M691 104Q586 212 631 332"/>
+  <path class="edge" d="M505 337V309H188Q176 309 172 292L129 101"/>
+  <rect class="step" x="13" y="25" width="132" height="73" rx="3"/>
+  <text x="79.0" y="67.5"><tspan x="79.0" dy="-11">Reader</tspan><tspan x="79.0" dy="22">interface</tspan></text>
+  <rect class="action" x="211" y="25" width="144" height="73" rx="3"/>
+  <text x="283.0" y="67.5"><tspan x="283.0" dy="0">Select a word</tspan></text>
+  <rect class="step" x="418" y="25" width="162" height="73" rx="3"/>
+  <text x="499.0" y="56.5"><tspan x="499.0" dy="0">Create a</tspan><tspan x="499.0" dy="22">flashcard</tspan></text>
+  <path class="store" d="M656 23 a80.0 10 0 0 1 160 0 v72 a80.0 10 0 0 1 -160 0Z"/>
+  <path d="M656 23 a80.0 10 0 0 0 160 0" fill="none" stroke="#806d55"/>
+  <text x="736.0" y="69.0"><tspan x="736.0" dy="0">Unknown words</tspan></text>
+  <rect class="step" x="211" y="163" width="144" height="85" rx="3"/>
+  <text x="283.0" y="200.5"><tspan x="283.0" dy="0">Fetch definition</tspan><tspan x="283.0" dy="22">via API</tspan></text>
+  <rect class="action" x="13" y="166" width="132" height="82" rx="3"/>
+  <text x="79.0" y="202.0"><tspan x="79.0" dy="0">Select</tspan><tspan x="79.0" dy="22">Continue</tspan></text>
+  <rect class="step" x="7" y="338" width="144" height="120" rx="3"/>
+  <text x="79.0" y="371.0"><tspan x="79.0" dy="0">Record other</tspan><tspan x="79.0" dy="22">words in the</tspan><tspan x="79.0" dy="22">passage as</tspan><tspan x="79.0" dy="22">known</tspan></text>
+  <path class="store" d="M212 361 a72.0 10 0 0 1 144 0 v74 a72.0 10 0 0 1 -144 0Z"/>
+  <path d="M212 361 a72.0 10 0 0 0 144 0" fill="none" stroke="#806d55"/>
+  <text x="284.0" y="408.0"><tspan x="284.0" dy="0">Known words</tspan></text>
+  <path class="store" d="M656 185 a80.0 10 0 0 1 160 0 v80 a80.0 10 0 0 1 -160 0Z"/>
+  <path d="M656 185 a80.0 10 0 0 0 160 0" fill="none" stroke="#806d55"/>
+  <text x="736.0" y="224.0"><tspan x="736.0" dy="0">Original story</tspan><tspan x="736.0" dy="22">segments</tspan></text>
+  <rect class="step" x="459" y="337" width="357" height="118" rx="3"/>
+  <text x="637.5" y="380.0"><tspan x="637.5" dy="0">Rewrite the original segment at the</tspan><tspan x="637.5" dy="22">reader’s vocabulary level, including</tspan><tspan x="637.5" dy="22">unknown words due for review.</tspan></text>
+</svg>
