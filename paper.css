@@ -47,8 +47,8 @@ main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 6
 .research td, .research th { width: auto; }
 .research figure img { display: block; width: min(100%, 680px); max-width: 100%; height: auto; margin-inline: auto; }
 .research figure a { margin-block: .6rem; }
-.research .formula { font-size: 1.08em; }
-.research .formula-display { display: flex; flex-direction: column; align-items: center; margin: 1.5rem 0; overflow-x: auto; text-align: center; }
+.research .formula { font-size: 1.08em; text-align: center; }
+.research .formula-display { display: flex; flex-direction: column; align-items: center; margin: 1.5rem auto; overflow-x: auto; text-align: center; }
 .research .formula-display math { display: block; width: fit-content; max-width: 100%; margin: 1rem auto; font-size: clamp(1.1rem, 2.4vw, 1.55rem); }
 .research .formula-display math + math { margin-top: 2rem; }
 .research ol { padding-inline-start: 1.5rem; }
