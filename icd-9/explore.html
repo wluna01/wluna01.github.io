@@ -29,7 +29,7 @@
     </header>
     <main>
       <div class="divider">One · The question</div>
-<p class="note">Course project in big data engineering · Will Luna and Nicholas Jaramishian</p>
+<p class="note">Will Luna and Nicholas Jaramishian</p>
 <p>In a hospital, a coder reads a discharge summary and turns the diagnoses into a set of standardized codes. Common conditions give a model thousands of examples to learn from. A rare condition may leave it with only a handful.</p>
 <p>In 2019, <a href="https://doi.org/10.1145/3308558.3313485">Tian Bai and Slobodan Vucetic</a> proposed a way to fill the gap. Alongside a model trained on clinical notes, they trained a second network to look for similarities between the notes and Wikipedia descriptions of each diagnosis. They called this Knowledge Source Integration, or KSI.</p>
 <p>Their results showed a gain for every model. We tried to reproduce that finding, then asked what would happen if we expanded the list of diagnoses.</p>
@@ -111,13 +111,7 @@
 <p>Rare diagnoses motivated the project, yet aggregate recall gives a limited view of them. In the original study, frequent conditions such as diabetes produced recognizable phrases. For polio, a much rarer diagnosis, the strongest phrases often had little connection to the disease. We did not rerun those interpretability experiments.</p>
 <p>A useful next test would repeat each comparison on the same set of seeded splits and report recall by code frequency. That would show whether the reference text helps the cases with the fewest training examples even when the overall score falls.</p>
       <div class="divider" id="sources">Original work</div>
-      <details class="recording">
-        <summary>Watch the presentation video</summary>
-        <iframe src="https://drive.google.com/file/d/1qPp-eOMebVtvs7e72K-F63vYiY_nanGP/preview" title="Presentation video" loading="lazy" allowfullscreen></iframe>
-        <p class="note"><a href="https://drive.google.com/file/d/1qPp-eOMebVtvs7e72K-F63vYiY_nanGP/view">Open the recording in Google Drive</a> if the player is unavailable.</p>
-      </details>
       <div class="resources">
-        <a href="paper.pdf">Full paper (PDF · 7 pages)</a>
         <a href="https://github.com/tiantiantu/KSI">Original KSI code</a>
       </div>
     </main>
