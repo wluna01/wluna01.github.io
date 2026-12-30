@@ -1,19 +1,25 @@
 import { LANGUAGES, WORD, connect, defineWords, loadStory, nextPassage, normalize } from "./story-source.js";
-import { canSpeak, setRate, speak, stop, useGoogle } from "./speech.js";
+import { canSpeak, fetchAhead, setRate, speak, stop, useGoogle } from "./speech.js";
 import * as storage from "./storage.js";
 import * as vocabulary from "./vocabulary.js";
 
 const $ = id => document.getElementById(id);
 
 const phone = matchMedia("(max-width: 800px)"); // the same width as in reader.css
+const PAUSE = 2000; // ms after a lookup before the next passage is written around it
+const WORDS_PER_MINUTE = 100; // a guess at how fast a learner reads
 const SPEEDS = [0.75, 1, 1.25];
 const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
 const stories = {};  // language -> its story
-const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck, pending } } }
+const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck, pending, next } } }
+// next is the passage after the shown ones, prepared early:
+// { index, reviewWords, passage, problem }.
 // A passage is { text, changes, words, clicks, heard }.
 const sessions = saved.sessions ??= {};
 const loading = new WeakMap(); // passage -> the request for its words
+const upcoming = new WeakMap(); // session -> { result, reviewWords }: its next passage, being prepared
+let pause = null;    // timer that waits for more lookups
 let current = null;
 let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
@@ -136,6 +142,8 @@ function setAudio(on) {
   if (on) {
     $("message").textContent = "";
     readPassage(session().shown.at(-1)); // turns audio off again if there is no voice
+    const { next } = session();
+    if (audio && next) fetchAhead(next.passage.text, story().language);
   }
   $("audio").setAttribute("aria-checked", audio);
   $("speed").hidden = !audio;
@@ -215,10 +223,10 @@ function passageNode(passage, index) {
 }
 
 // Fetches what the words of a passage mean, once.
-function loadWords(passage, index) {
+function loadWords(passage, index, from = story()) {
   if (passage.words) return Promise.resolve();
   if (!loading.has(passage)) {
-    loading.set(passage, defineWords(story(), index, passage.text).then(words => {
+    loading.set(passage, defineWords(from, index, passage.text).then(words => {
       passage.words = words;
       save();
       markWords();
@@ -308,6 +316,7 @@ function lookedUpItem(card) {
       opened.add(card.lemma);
       const { lemma, word, meaning, partOfSpeech } = card;
       vocabulary.hold(session(), { lemma, word, meaning, partOfSpeech }, false);
+      lookedUp();
       save();
     }
     show(open);
@@ -361,10 +370,12 @@ async function lookUp(word, passageIndex) {
   if (isNewest && Object.hasOwn(clicks, entry.lemma)) {
     delete clicks[entry.lemma];
     vocabulary.undo(session(), entry.lemma);
+    tookBack(entry.lemma);
     showDefinition(null);
   } else {
     clicks[entry.lemma] = vocabulary.isLearning(session(), entry.lemma) ? "again" : "new";
     vocabulary.hold(session(), entry, isNewest);
+    lookedUp();
     showDefinition(entry);
   }
   save();
@@ -373,32 +384,101 @@ async function lookUp(word, passageIndex) {
 }
 
 // Every distinct word in the newest passage, with its dictionary form.
-async function wordsJustRead() {
-  const { shown } = session();
+async function wordsJustRead(story, { shown }) {
   const passage = shown.at(-1);
   if (!passage) return [];
   // Without definitions, the reader's own lookups still count.
-  await loadWords(passage, shown.length - 1).catch(console.error);
+  await loadWords(passage, shown.length - 1, story).catch(console.error);
   const entries = {};
   for (const [word, found] of Object.entries(passage.words ?? {})) entries[found.lemma] ??= { word, ...found };
   return Object.values(entries);
 }
 
 // The latest sentence in which the reader looked a word up.
-function sentenceOf({ lemma, word }) {
-  const passage = session().shown.findLast(({ clicks }) => clicks && Object.hasOwn(clicks, lemma));
+function sentenceOf({ lemma, word }, { shown }) {
+  const passage = shown.findLast(({ clicks }) => clicks && Object.hasOwn(clicks, lemma));
   const sentences = passage?.text.match(/[^.!?]+[.!?]*[”"»]?/g) ?? [];
   return sentences.find(sentence => sentence.match(WORD)?.includes(word))?.trim();
 }
 
-// What a rewrite should take into account about the reader.
-function describeReader() {
+// What a rewrite of the next passage should take into account. It is written
+// while the reader is still on the newest one, so this assumes they will read
+// that one without looking up anything more.
+async function describeReader(story, session) {
+  const expected = structuredClone({ deck: session.deck, pending: session.pending });
+  const wordsRead = await wordsJustRead(story, session);
+  const minutes = (session.shown.at(-1)?.text.match(WORD)?.length ?? 0) / WORDS_PER_MINUTE;
+  vocabulary.finishPassage(expected, wordsRead);
   return {
-    reviewWords: vocabulary.due(session()).map(card => card.lemma),
+    reviewWords: vocabulary.due(expected, Date.now() + minutes * 60_000).map(card => card.lemma),
     // The longest known words stand in for the reader's level.
-    knownWords: vocabulary.known(session()).map(card => card.lemma).sort((a, b) => b.length - a.length).slice(0, 10),
-    lookups: vocabulary.listed(session()).slice(0, 12).map(card => ({ word: card.word, lemma: card.lemma, sentence: sentenceOf(card) })),
+    knownWords: vocabulary.known(session).map(card => card.lemma).sort((a, b) => b.length - a.length).slice(0, 10),
+    lookups: vocabulary.listed(expected).slice(0, 12)
+      .map(card => ({ word: card.word, lemma: card.lemma, sentence: sentenceOf(card, session) })),
   };
+}
+
+// Starts writing the next passage, with its definitions and audio.
+// `reviewWords` says which words it was written around, once that is known.
+function prepare(story, session) {
+  const index = session.shown.length % story.passages.length;
+  const job = {};
+  job.result = (async () => {
+    const reader = await describeReader(story, session);
+    if (upcoming.get(session) !== job) return upcoming.get(session).result; // replaced meanwhile
+    job.reviewWords = reader.reviewWords;
+    const { text, changes, problem } = await nextPassage(story, index, reader);
+    const next = { index, reviewWords: reader.reviewWords, passage: { text, changes }, problem };
+    if (upcoming.get(session) === job) {
+      session.next = next;
+      save();
+      loadWords(next.passage, index, story).catch(console.error);
+      if (audio) fetchAhead(text, story.language);
+    }
+    return next;
+  })();
+  delete session.next;
+  upcoming.set(session, job);
+  return job;
+}
+
+// Gets the next passage ready while the reader is on this one. At the end of
+// the story nothing is prepared, since few people read it again.
+function prepareNext() {
+  const { shown, next } = session();
+  if (shown.length === story().passages.length || upcoming.has(session())) return;
+  // An unread author's text is prepared again, because more words may be due by
+  // now, and so is one that had to be replaced with a saved version.
+  if (next?.index === shown.length && next.reviewWords.length && !next.problem) {
+    upcoming.set(session(), { reviewWords: next.reviewWords, result: Promise.resolve(next) });
+    loadWords(next.passage, next.index, story()).catch(console.error);
+  } else {
+    prepare(story(), session()).result.catch(console.error);
+  }
+}
+
+// If the next passage would be the author's own text, nothing is lost by
+// writing it around the words looked up in this one instead. Once it has been
+// written around some words, later lookups wait for the passage after it.
+function useLookups(story, session) {
+  const job = upcoming.get(session);
+  if (job && !job.reviewWords?.length && Object.keys(session.pending).length) {
+    prepare(story, session).result.catch(console.error);
+  }
+}
+
+// Gives the reader a moment to look up more words before useLookups().
+function lookedUp() {
+  clearTimeout(pause);
+  pause = setTimeout((...args) => { if (!busy) useLookups(...args); }, PAUSE, story(), session());
+}
+
+// A lookup was taken back. If the next passage was written around it, start over.
+function tookBack(lemma) {
+  if (busy || vocabulary.isListed(session(), lemma)) return;
+  if (upcoming.get(session())?.reviewWords?.includes(lemma)) {
+    prepare(story(), session()).result.catch(console.error);
+  }
 }
 
 async function advance({ scroll = true } = {}) {
@@ -410,32 +490,39 @@ async function advance({ scroll = true } = {}) {
   $("continue").disabled = true;
   $("continue").textContent = "One moment…";
   try {
-    const { shown } = session();
-    vocabulary.finishPassage(session(), await wordsJustRead());
+    clearTimeout(pause);
+    useLookups(story(), session());
+    const { index, passage, problem } = await (upcoming.get(session()) ?? prepare(story(), session())).result;
+    vocabulary.finishPassage(session(), await wordsJustRead(story(), session()));
+    upcoming.delete(session());
+    delete session().next;
     opened.clear();
     showDefinition(null);
     if (phone.matches) showOriginal(null); // it would cover the new passage
-    const index = shown.length % story().passages.length;
-    const { text, changes, problem } = await nextPassage(story(), index, describeReader());
     if (problem) $("message").textContent = `${problem} Here is a saved version instead.`;
+    const { shown } = session();
     if (index === 0) {
       shown.length = 0;
       showOriginal(null);
       $("passages").replaceChildren();
     }
-    shown.push({ text, changes });
+    shown.push(passage);
     save();
     loadAllWords();
-    const node = passageNode(shown.at(-1), shown.length - 1);
+    const node = passageNode(passage, index);
     $("passages").append(node);
     showVocabulary();
     showReplays();
-    if (audio) readPassage(shown.at(-1));
+    if (audio) readPassage(passage);
     if (scroll) {
       node.focus({ preventScroll: true });
       node.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     }
     markWords();
+    prepareNext();
+  } catch (error) {
+    upcoming.delete(session()); // so that trying again starts afresh
+    throw error;
   } finally {
     busy = false;
     $("language").disabled = $("continue").disabled = false;
@@ -463,6 +550,7 @@ async function openLanguage(id) {
   showReplays();
   if (audio && !session().shown.at(-1).heard) readPassage(session().shown.at(-1));
   markWords();
+  prepareNext();
 }
 
 function reset() {

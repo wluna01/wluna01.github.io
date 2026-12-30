@@ -91,6 +91,11 @@ function clip(text, language) {
   return clips.get(key);
 }
 
+// Gets the audio of a text that will probably be read aloud soon.
+export function fetchAhead(text, language) {
+  if (google) clip(text, language).catch(console.error); // speak() will try again
+}
+
 async function speakWithGoogle(text, language, { seconds = 0 }, onEnd, isCurrent) {
   const source = await clip(text, language);
   if (!isCurrent()) return;
