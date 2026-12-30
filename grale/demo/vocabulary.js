@@ -17,6 +17,11 @@ export function lookUp(deck, { word, lemma, meaning, partOfSpeech }, now = Date.
   deck[lemma] = { lemma, word, meaning, partOfSpeech, reviews: 0, due: now + MINUTE, added: now };
 }
 
+// The reader needed to see the meaning again, so the word starts over.
+export function reveal(deck, lemma, now = Date.now()) {
+  Object.assign(deck[lemma], { reviews: 0, due: now + MINUTE });
+}
+
 export function forget(deck, lemma) {
   delete deck[lemma];
 }

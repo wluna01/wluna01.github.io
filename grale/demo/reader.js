@@ -15,6 +15,7 @@ const sessions = saved.sessions ??= {};
 let current = null;
 let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
+const opened = new Set(); // looked-up words whose meaning is showing in the list
 let paused = null;   // { passage, from }: a read-through that a button interrupted
 let busy = false;
 
@@ -205,15 +206,35 @@ function partOfSpeech(card) {
   return Object.hasOwn(PARTS_OF_SPEECH, part ?? "") ? part : "other";
 }
 
+// The meaning stays folded so the reader tries to recall it first. Unfolding
+// it counts as looking the word up again.
+function lookedUpItem(card) {
+  const { language, glossLanguage } = story();
+  const meaning = element("p", { lang: glossLanguage, textContent: card.meaning });
+  const toggle = element("button", { type: "button", lang: language, textContent: card.lemma });
+  const show = open => {
+    meaning.hidden = !open;
+    toggle.setAttribute("aria-expanded", open);
+  };
+  show(opened.has(card.lemma));
+  toggle.addEventListener("click", () => {
+    const open = !opened.delete(card.lemma);
+    if (open) {
+      opened.add(card.lemma);
+      vocabulary.reveal(session().deck, card.lemma);
+      save();
+    }
+    show(open);
+  });
+  return element("li", {}, toggle, meaning);
+}
+
 function showVocabulary() {
   const { deck } = session();
-  const { language, glossLanguage } = story();
+  const { language } = story();
   const learning = vocabulary.learning(deck);
   const known = vocabulary.known(deck);
-  $("looked-up").replaceChildren(...learning.map(card =>
-    element("li", {},
-      element("b", { lang: language, textContent: card.lemma }), " ",
-      element("span", { lang: glossLanguage, textContent: card.meaning }))));
+  $("looked-up").replaceChildren(...learning.map(lookedUpItem));
   if (!learning.length) $("looked-up").append(element("li", { className: "note", textContent: "None yet." }));
   $("known-count").textContent = `Words you seem to know (${known.length})`;
   $("known").replaceChildren(...Object.entries(PARTS_OF_SPEECH).flatMap(([part, heading]) => {
@@ -246,6 +267,7 @@ async function lookUp(word, passageIndex) {
   const entry = { word, ...found };
   if (vocabulary.isLearning(deck, entry.lemma)) {
     vocabulary.forget(deck, entry.lemma);
+    opened.delete(entry.lemma);
     showDefinition(null);
   } else {
     vocabulary.lookUp(deck, entry);
@@ -275,6 +297,8 @@ async function advance({ scroll = true } = {}) {
   try {
     const { shown, deck } = session();
     vocabulary.finishPassage(deck, await wordsJustRead());
+    opened.clear();
+    showDefinition(null);
     if (shown.length === story().passages.length) {
       shown.length = 0;
       $("passages").replaceChildren();
@@ -303,6 +327,7 @@ async function openLanguage(id) {
   endAudio();
   $("message").textContent = "";
   current = saved.language = id;
+  opened.clear();
   sessions[id] ??= { shown: [], deck: {} };
   save();
   $("title").textContent = story().title;
