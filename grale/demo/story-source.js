@@ -1,0 +1,71 @@
+// Where passages and definitions come from. If the backend in ../worker is
+// running and has a key, they come from live models. Otherwise, as on a plain
+// file server, they come from the samples saved with each story.
+
+export const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
+export const normalize = word => word.toLowerCase().replaceAll("’", "'");
+
+// One story per language. The first is the default.
+export const LANGUAGES = {
+  es: { name: "Español", englishName: "Spanish", story: "tortuga" },
+  en: { name: "English", englishName: "English", story: "alice" },
+};
+
+export async function loadStory(language) {
+  const { story } = LANGUAGES[language];
+  const response = await fetch(`stories/${story}.json`);
+  if (!response.ok) throw new Error(`Could not load the story "${story}"`);
+  return response.json();
+}
+
+let live = false;
+
+// Finds out whether live models are available. Returns true if they are.
+export async function connect() {
+  try {
+    const response = await fetch("/api/status");
+    live = response.ok && (await response.json()).live === true;
+  } catch {
+    live = false;
+  }
+  return live;
+}
+
+async function ask(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const reply = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(reply.error ?? "The model couldn’t be reached.");
+  return reply;
+}
+
+// Every word of a passage with what it means there:
+// { word: { lemma, meaning, partOfSpeech } }
+export async function defineWords(story, index, text) {
+  if (live) return (await ask("/api/definitions", { language: story.language, text })).words;
+  // "Well" is a water well in one passage, so a passage's own glosses win.
+  const glosses = { ...story.glossary, ...story.passages[index].glosses };
+  return Object.fromEntries((text.match(WORD) ?? []).map(normalize)
+    .filter(word => Object.hasOwn(glosses, word))
+    .map(word => {
+      const [lemma, meaning, partOfSpeech = story.partsOfSpeech[lemma]] = glosses[word];
+      return [word, { lemma, meaning, partOfSpeech }];
+    }));
+}
+
+// As in the original GRALE, a reader with no words due for review is taken to
+// be ready for the author's own text. Returns { text, problem }, where problem
+// says why a live rewrite had to be replaced with a saved one.
+export async function nextPassage(story, index, reviewWords, knownWords) {
+  const { original, rewrite } = story.passages[index];
+  if (!reviewWords.length) return { text: original };
+  if (!live) return { text: rewrite?.text ?? original };
+  try {
+    return await ask("/api/passage", { language: story.language, index, reviewWords, knownWords });
+  } catch (error) {
+    return { text: rewrite?.text ?? original, problem: error.message };
+  }
+}

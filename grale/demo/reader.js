@@ -1,17 +1,18 @@
-import { LANGUAGES, loadStory, define, nextPassage } from "./samples.js";
+import { LANGUAGES, WORD, connect, defineWords, loadStory, nextPassage, normalize } from "./story-source.js";
 import { canSpeak, setRate, speak, stop } from "./speech.js";
 import * as storage from "./storage.js";
 import * as vocabulary from "./vocabulary.js";
 
 const $ = id => document.getElementById(id);
-const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
 
 const SPEEDS = [0.75, 1, 1.25];
 const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
 const stories = {};  // language -> its story
 const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck, pending } } }
+// A passage is { text, words, clicks, heard }.
 const sessions = saved.sessions ??= {};
+const loading = new WeakMap(); // passage -> the request for its words
 let current = null;
 let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
@@ -162,25 +163,65 @@ function paragraphs(text, passageIndex) {
   });
 }
 
+// A toggle under a rewritten passage that shows the author's version.
+function comparison(original) {
+  const text = element("div", { className: "original", lang: story().language, hidden: true },
+    ...original.split("\n\n").map(paragraph => element("p", { textContent: paragraph })));
+  const toggle = element("button", { type: "button", className: "compare" });
+  const show = open => {
+    text.hidden = !open;
+    toggle.textContent = open ? "Hide original" : "Compare with original";
+    toggle.setAttribute("aria-expanded", open);
+  };
+  show(false);
+  toggle.addEventListener("click", () => show(text.hidden));
+  return [toggle, text];
+}
+
 function passageNode(passage, index) {
   const text = element("div", { className: "text", lang: story().language }, ...paragraphs(passage.text, index));
   text.lastChild.append(" ", replayButton(passage));
+  const { original } = story().passages[index];
   return element("section", { className: "passage", tabIndex: -1, ariaLabel: `Passage ${index + 1}` },
-    text);
+    text, ...(passage.text === original ? [] : comparison(original)));
+}
+
+// Fetches what the words of a passage mean, once.
+function loadWords(passage, index) {
+  if (passage.words) return Promise.resolve();
+  if (!loading.has(passage)) {
+    loading.set(passage, defineWords(story(), index, passage.text).then(words => {
+      passage.words = words;
+      save();
+      markWords();
+    }).finally(() => loading.delete(passage)));
+  }
+  return loading.get(passage);
+}
+
+// Every passage's words, quietly. A click tries again and reports problems.
+function loadAllWords() {
+  session().shown.forEach((passage, index) => loadWords(passage, index).catch(console.error));
 }
 
 // Mark every form of a looked-up word, so "peep" lights up after "peeped".
-async function markWords() {
-  const { shown } = session();
-  const [shownStory, sections] = [story(), [...$("passages").children]];
-  for (const [index, section] of sections.entries()) {
-    for (const node of section.querySelectorAll(".word")) {
-      const entry = await define(shownStory, index, node.textContent);
-      const marked = Boolean(entry) && vocabulary.isListed(session(), entry.lemma);
+function markWords() {
+  session().shown.forEach(({ words = {}, clicks = {} }, index) => {
+    for (const node of $("passages").children[index]?.querySelectorAll(".word") ?? []) {
+      const lemma = words[normalize(node.textContent)]?.lemma;
+      const marked = lemma !== undefined && vocabulary.isListed(session(), lemma);
       node.setAttribute("aria-pressed", marked);
-      node.classList.toggle("again", marked && shown[index]?.clicks?.[entry.lemma] === "again");
+      node.classList.toggle("again", marked && clicks[lemma] === "again");
     }
-  }
+  });
+}
+
+// For when there is no definition to show.
+function showNote(word, note) {
+  showDefinition(null);
+  $("definition").replaceChildren(
+    element("p", { className: "headword", lang: story().language, textContent: word }),
+    element("p", { className: "note", textContent: note }));
 }
 
 function showDefinition(entry) {
@@ -254,16 +295,21 @@ function labelContinue() {
 // newest passage, a second click takes the first one back.
 async function lookUp(word, passageIndex) {
   const id = current;
-  const found = await define(story(), passageIndex, word);
-  if (id !== current) return;
-  if (!found) {
-    showDefinition({ word, lemma: word, meaning: "No saved definition for this word." });
+  const { shown } = session();
+  const passage = shown[passageIndex];
+  if (!passage.words) showNote(word, "Looking it up…");
+  try {
+    await loadWords(passage, passageIndex);
+  } catch (error) {
+    if (id === current) showNote(word, `${error.message} Click the word to try again.`);
     return;
   }
-  const { shown } = session();
+  if (id !== current || shown[passageIndex] !== passage) return;
+  const found = passage.words[normalize(word)];
+  if (!found) return showNote(word, "No definition for this word.");
   const entry = { word, ...found };
   const isNewest = passageIndex === shown.length - 1;
-  const clicks = shown[passageIndex].clicks ??= {};
+  const clicks = passage.clicks ??= {};
   if (isNewest && Object.hasOwn(clicks, entry.lemma)) {
     delete clicks[entry.lemma];
     vocabulary.undo(session(), entry.lemma);
@@ -275,17 +321,18 @@ async function lookUp(word, passageIndex) {
   }
   save();
   showVocabulary();
-  await markWords();
+  markWords();
 }
 
 // Every distinct word in the newest passage, with its dictionary form.
 async function wordsJustRead() {
   const { shown } = session();
+  const passage = shown.at(-1);
+  if (!passage) return [];
+  // Without definitions, the reader's own lookups still count.
+  await loadWords(passage, shown.length - 1).catch(console.error);
   const entries = {};
-  for (const [word] of (shown.at(-1)?.text ?? "").matchAll(WORD)) {
-    const found = await define(story(), shown.length - 1, word);
-    if (found) entries[found.lemma] ??= { word, ...found };
-  }
+  for (const [word, found] of Object.entries(passage.words ?? {})) entries[found.lemma] ??= { word, ...found };
   return Object.values(entries);
 }
 
@@ -294,21 +341,29 @@ async function advance({ scroll = true } = {}) {
   busy = true;
   $("language").disabled = true;
   endAudio();
+  $("message").textContent = "";
+  $("continue").disabled = true;
+  $("continue").textContent = "One moment…";
   try {
     const { shown } = session();
     vocabulary.finishPassage(session(), await wordsJustRead());
     opened.clear();
     showDefinition(null);
-    if (shown.length === story().passages.length) {
+    const index = shown.length % story().passages.length;
+    const reviewWords = vocabulary.due(session()).map(card => card.lemma);
+    // The longest known words stand in for the reader's level.
+    const knownWords = vocabulary.known(session()).map(card => card.lemma).sort((a, b) => b.length - a.length).slice(0, 10);
+    const { text, problem } = await nextPassage(story(), index, reviewWords, knownWords);
+    if (problem) $("message").textContent = `${problem} Here is a saved version instead.`;
+    if (index === 0) {
       shown.length = 0;
       $("passages").replaceChildren();
     }
-    const reviewWords = vocabulary.due(session()).map(card => card.lemma);
-    shown.push(await nextPassage(story(), shown.length, reviewWords));
+    shown.push({ text });
     save();
+    loadAllWords();
     const node = passageNode(shown.at(-1), shown.length - 1);
     $("passages").append(node);
-    labelContinue();
     showVocabulary();
     showReplays();
     if (audio) readPassage(shown.at(-1));
@@ -316,10 +371,11 @@ async function advance({ scroll = true } = {}) {
       node.focus({ preventScroll: true });
       node.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     }
-    await markWords();
+    markWords();
   } finally {
     busy = false;
-    $("language").disabled = false;
+    $("language").disabled = $("continue").disabled = false;
+    labelContinue();
   }
 }
 
@@ -336,11 +392,12 @@ async function openLanguage(id) {
   $("passages").replaceChildren(...session().shown.map(passageNode));
   showDefinition(null);
   if (!session().shown.length) return advance({ scroll: false });
+  loadAllWords();
   labelContinue();
   showVocabulary();
   showReplays();
   if (audio && !session().shown.at(-1).heard) readPassage(session().shown.at(-1));
-  await markWords();
+  markWords();
 }
 
 function reset() {
@@ -350,7 +407,13 @@ function reset() {
 }
 
 try {
-  await Promise.all(Object.keys(LANGUAGES).map(async id => { stories[id] = await loadStory(id); }));
+  const [live] = await Promise.all([
+    connect(),
+    ...Object.keys(LANGUAGES).map(async id => { stories[id] = await loadStory(id); }),
+  ]);
+  $("source").textContent = live
+    ? "Definitions are written live by Claude Haiku, and simplified passages by Claude Sonnet."
+    : "Definitions and simplified passages are saved samples, not live model output.";
   $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
     element("option", { value: id, lang: id, textContent: name })));
   $("language").addEventListener("change", () => openLanguage($("language").value));

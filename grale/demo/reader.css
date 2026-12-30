@@ -23,6 +23,8 @@ main.reader > * { max-width: none; margin-inline: 0; }
 #audio { display: inline-flex; align-items: center; gap: .55em; padding: .45em 0; border: 0; }
 #audio::before { content: ""; width: 2.6em; height: 1.4em; border-radius: 1em; border: 1px solid var(--rust); background: radial-gradient(circle at .68em 50%, var(--rust) .42em, transparent .47em) #fff; }
 #audio[aria-checked=true]::before { background: radial-gradient(circle at calc(100% - .68em) 50%, #fff .42em, transparent .47em) var(--rust); }
+.reader .compare { padding: 0; border: 0; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
+.original { margin-top: .6em; padding-left: 1em; border-left: 3px solid var(--line); color: #5e503e; line-height: 1.6; }
 .reader .replay { padding: 0 .2em; border: 0; vertical-align: -.2em; line-height: 1; }
 .replay svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .replay .stop, .replay.playing .again { display: none; }
