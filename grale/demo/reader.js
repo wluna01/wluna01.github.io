@@ -226,48 +226,6 @@ function showVocabulary() {
   }));
 }
 
-function button(label, onClick) {
-  const node = element("button", { type: "button", textContent: label });
-  node.addEventListener("click", onClick);
-  return node;
-}
-
-// Outside a card, this offers practice when words are due.
-function showPractice() {
-  const ready = vocabulary.due(session().deck).length;
-  $("looked-up").hidden = false;
-  $("practice").dataset.card = "";
-  $("practice").replaceChildren(...(ready
-    ? [button(`Practice ${ready} ${ready === 1 ? "word" : "words"}`, showCard)]
-    : []));
-}
-
-function showCard() {
-  const [card] = vocabulary.due(session().deck);
-  if (!card) return showPractice();
-  const { language, glossLanguage } = story();
-  const answer = remembered => {
-    vocabulary.answerCard(session().deck, card.lemma, remembered);
-    save();
-    showVocabulary();
-    markWords();
-    showCard();
-    $("practice").querySelector("button")?.focus();
-  };
-  const reveal = button("Show meaning", () => {
-    const got = button("I knew it", () => answer(true));
-    reveal.replaceWith(
-      element("p", { lang: glossLanguage, textContent: card.meaning }),
-      element("div", { className: "controls" }, got, button("I forgot", () => answer(false))));
-    got.focus();
-  });
-  // The list and the last definition would give the answer away.
-  $("looked-up").hidden = true;
-  showDefinition(null);
-  $("practice").dataset.card = card.lemma;
-  $("practice").replaceChildren(element("p", { className: "headword", lang: language, textContent: card.word }), reveal);
-}
-
 function labelContinue() {
   const finished = session().shown.length === story().passages.length;
   $("continue").textContent = finished ? "Read Again" : "Read More";
@@ -294,7 +252,6 @@ async function lookUp(word, passageIndex) {
   }
   save();
   showVocabulary();
-  showPractice();
   await markWords();
 }
 
@@ -328,7 +285,6 @@ async function advance({ scroll = true } = {}) {
     $("passages").append(node);
     labelContinue();
     showVocabulary();
-    showPractice();
     showReplays();
     if (audio) readPassage(shown.at(-1));
     if (scroll) {
@@ -356,7 +312,6 @@ async function openLanguage(id) {
   if (!session().shown.length) return advance({ scroll: false });
   labelContinue();
   showVocabulary();
-  showPractice();
   showReplays();
   if (audio && !session().shown.at(-1).heard) readPassage(session().shown.at(-1));
   await markWords();
@@ -382,9 +337,6 @@ try {
   $("reset").addEventListener("click", reset);
   if (Object.hasOwn(LANGUAGES, saved.language ?? "")) $("language").value = saved.language;
   await openLanguage($("language").value);
-  setInterval(() => {
-    if (!$("practice").dataset.card) showPractice();
-  }, 15_000);
 } catch (error) {
   console.error(error);
   $("message").textContent = "The stories didn’t load. Try refreshing the page.";

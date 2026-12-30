@@ -39,14 +39,3 @@ export function finishPassage(deck, entries, now = Date.now()) {
 function isVocabulary(lemma) {
   return /^\p{Ll}[\p{L}'-]{3,}$/u.test(lemma);
 }
-
-export function answerCard(deck, lemma, remembered, now = Date.now()) {
-  const card = deck[lemma];
-  if (remembered) {
-    card.due = now + Math.max(card.reviews, 1) ** 3 * MINUTE;
-    card.reviews++;
-  } else {
-    card.reviews = 0;
-    card.due = now + MINUTE;
-  }
-}
