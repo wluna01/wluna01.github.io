@@ -63,9 +63,31 @@ main.reader > * { max-width: none; margin-inline: 0; }
 .dictionary #known p { margin-top: .1em; }
 .reader #reset, .reader #original-close { padding: 0; border: 0; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
 #message:empty { display: none; }
+.close { display: none; }
+/* On a phone, the word lists follow the story. Definitions and the original
+   slide up from the bottom. */
 @media (max-width: 800px) {
-  .reader { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .side { bottom: 0; top: auto; display: block; max-height: 34vh; overflow: auto; background: var(--paper); }
-  .side:has(.original:not([hidden])) { max-height: 45vh; }
-  .original { max-height: none; margin-top: .6rem; }
+  .reader { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.2rem; }
+  .reader:has(#definition.open, .original:not([hidden])) { padding-bottom: 60vh; }
+  .side { position: static; max-height: none; }
+  .dictionary { overflow: visible; }
+  .reader button { min-height: 44px; }
+  .reader .compare, .reader #reset, .reader #original-close, .reader #looked-up button { display: inline-flex; align-items: center; }
+  .reader .replay { min-width: 44px; vertical-align: middle; }
+  #speed span { padding-block: .55em; }
+  #definition, .original {
+    position: fixed; inset: auto 0 0; z-index: 1; overflow: auto; max-height: 45vh;
+    padding: 1rem max(1.2rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left));
+    background: var(--paper); border: 0; border-top: 3px double var(--line); box-shadow: 0 -4px 18px #352d2226;
+  }
+  .reader #original-close { position: sticky; bottom: 0; width: 100%; background: var(--paper); }
+  .original { max-height: 60vh; animation: slide-up .2s ease-out; }
+  #definition { z-index: 2; transform: translateY(110%); visibility: hidden; transition: transform .2s ease-out, visibility .2s; }
+  #definition.open { transform: none; visibility: visible; }
+  #definition .headword { padding-right: 2em; }
+  .reader .close { display: block; position: absolute; top: .4rem; right: .6rem; width: 44px; padding: 0; border: 0; font-size: 28px; line-height: 1; }
+}
+@keyframes slide-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  #definition, .original { transition: none !important; animation: none !important; }
 }

@@ -5,6 +5,7 @@ import * as vocabulary from "./vocabulary.js";
 
 const $ = id => document.getElementById(id);
 
+const phone = matchMedia("(max-width: 800px)"); // the same width as in reader.css
 const SPEEDS = [0.75, 1, 1.25];
 const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
@@ -150,7 +151,7 @@ function speedOption(speed) {
 function wordNode(word, passageIndex) {
   const node = element("span", { className: "word", textContent: word, tabIndex: 0 });
   node.setAttribute("role", "button");
-  const open = () => lookUp(word, passageIndex);
+  const open = () => lookUp(word, passageIndex).then(() => keepInView(node));
   node.addEventListener("click", open);
   node.addEventListener("keydown", event => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -187,9 +188,6 @@ function showOriginal(index) {
   $("changes-list").replaceChildren(...changes.map(note => element("li", { textContent: note })));
   $("original").scrollTop = 0;
   labelComparisons();
-  // On a phone, the two panels share one small scrolling area.
-  const side = $("original").parentElement;
-  if (isOpen) side.scrollTop = $("original").offsetTop;
 }
 
 function labelComparisons() {
@@ -251,15 +249,33 @@ function showNote(word, note) {
   showDefinition(null);
   $("definition").replaceChildren(
     element("p", { className: "headword", lang: story().language, textContent: word }),
-    element("p", { className: "note", textContent: note }));
+    element("p", { className: "note", textContent: note }),
+    closeButton());
+  $("definition").classList.add("open");
 }
 
+// On a phone, the definition slides up over the text, so it needs a way out.
+function closeButton() {
+  const button = element("button", { type: "button", className: "close", ariaLabel: "Close", textContent: "×" });
+  button.addEventListener("click", () => showDefinition(null));
+  return button;
+}
+
+// Keeps a word in view when the definition slides up on a phone.
+function keepInView(node) {
+  if (!phone.matches || !$("definition").classList.contains("open")) return;
+  const hidden = node.getBoundingClientRect().bottom + 24 - (innerHeight - $("definition").offsetHeight);
+  if (hidden > 0) scrollBy({ top: hidden, behavior: scrollBehavior() });
+}
+
+const scrollBehavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 function showDefinition(entry) {
-  $("definition").closest(".side").scrollTop = 0; // on a phone, it may be showing the original
   if (playing?.button && $("definition").contains(playing.button)) {
     silence();
     resumePassage();
   }
+  $("definition").classList.toggle("open", Boolean(entry));
   if (!entry) {
     $("definition").replaceChildren(element("p", { className: "note", textContent: "Click a word to see what it means here." }));
     return;
@@ -271,7 +287,8 @@ function showDefinition(entry) {
       element("p", { className: "note" }, "from ", element("i", { lang: language, textContent: entry.lemma })),
     ]),
     element("p", { lang: glossLanguage, textContent: entry.meaning }),
-    hearButton(entry.word));
+    hearButton(entry.word),
+    closeButton());
 }
 
 // The meaning stays folded so the reader tries to recall it first. Unfolding
@@ -397,6 +414,7 @@ async function advance({ scroll = true } = {}) {
     vocabulary.finishPassage(session(), await wordsJustRead());
     opened.clear();
     showDefinition(null);
+    if (phone.matches) showOriginal(null); // it would cover the new passage
     const index = shown.length % story().passages.length;
     const { text, changes, problem } = await nextPassage(story(), index, describeReader());
     if (problem) $("message").textContent = `${problem} Here is a saved version instead.`;
@@ -415,7 +433,7 @@ async function advance({ scroll = true } = {}) {
     if (audio) readPassage(shown.at(-1));
     if (scroll) {
       node.focus({ preventScroll: true });
-      node.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      node.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     }
     markWords();
   } finally {

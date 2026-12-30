@@ -1,15 +1,19 @@
 // The part of the demo that holds the API key. The page only ever talks to
-// these four addresses:
-//   GET  /api/status       { live, voice }: which keys are there?
+// these addresses:
+//   GET  /api/status       { live, voice }: what is available right now?
 //   POST /api/definitions  { language, text }                             -> { words }
 //   POST /api/passage      { language, index, reviewWords, knownWords, lookups } -> { text, changes }
 //   POST /api/speech       { language, text }                             -> MP3 audio
+// GET /api/usage is for the owner. The paid ones answer 429 when a limit is reached.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { defineWords, rewritePassage, UnusableReply } from "./models.js";
-import { readAloud, VoiceError } from "./voice.js";
+import { find, keep } from "./kept.js";
+import { defineWords, mostForRewrite, mostForWords, rewritePassage, UnusableReply } from "./models.js";
+import { readAloud, VoiceError, voiceName } from "./voice.js";
 import alice from "../../demo/stories/alice.json";
 import tortuga from "../../demo/stories/tortuga.json";
+
+export { Budget } from "./budget.js";
 
 const STORIES = { en: alice, es: tortuga };
 const MAX_TEXT = 3000;
@@ -45,33 +49,91 @@ function lookupList(list, limit) {
     }));
 }
 
+class LimitReached extends Error {}
+
+const LIMITS = {
+  day: "Today’s live answers have run out.",
+  address: "You’ve used today’s live answers.",
+  rate: "That was a lot of requests at once.",
+};
+
+const budget = env => env.BUDGET.get(env.BUDGET.idFromName("all"));
+
+// Who is asking, as a code that can't be turned back into an address. A home
+// usually has a whole block of IPv6 addresses, so only the block counts.
+async function visitor(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const block = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+  const secret = env.ANTHROPIC_API_KEY ?? env.GOOGLE_TTS_API_KEY ?? "";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${secret} ${block}`));
+  return [...new Uint8Array(digest).slice(0, 12)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Runs something that costs money, if the limits allow. `work` gets a function
+// to report dollars spent.
+async function pay(request, env, most, work) {
+  const { refused, reservation } = await budget(env).reserve(await visitor(request, env), most);
+  if (refused) throw new LimitReached(refused);
+  let dollars = 0;
+  try {
+    const result = await work(cost => { dollars += cost; });
+    await budget(env).settle(reservation, { dollars, characters: most.characters });
+    return result;
+  } catch (error) {
+    // Keep the whole reservation if we can't tell what was billed.
+    const known = dollars || error instanceof Anthropic.APIError || error instanceof VoiceError;
+    if (known) await budget(env).settle(reservation, { dollars });
+    throw error;
+  }
+}
+
 const routes = {
-  "GET /api/status": async (_, env) => ({
-    live: Boolean(env.ANTHROPIC_API_KEY),
-    voice: Boolean(env.GOOGLE_TTS_API_KEY),
-  }),
+  "GET /api/status": async (request, env) => {
+    const left = await budget(env).available(await visitor(request, env));
+    return {
+      live: Boolean(env.ANTHROPIC_API_KEY) && left.live,
+      voice: Boolean(env.GOOGLE_TTS_API_KEY) && left.voice,
+    };
+  },
 
   "POST /api/definitions": async (request, env) => {
     const { language, text } = await request.json();
     const story = findStory(language);
-    return { words: await defineWords(client(env), story, passageText(text)) };
+    passageText(text);
+    const question = ["definitions 1", language, text]; // raise the number when the prompt or model changes
+    return await find(...question) ?? keep(Response.json({
+      words: await pay(request, env, { dollars: mostForWords(text) }, spend => defineWords(client(env), story, text, spend)),
+    }), ...question);
   },
 
   "POST /api/speech": async (request, env) => {
     const { language, text } = await request.json();
     findStory(language);
-    return readAloud(env, language, passageText(text));
+    passageText(text);
+    const question = ["speech 1", voiceName(language), text];
+    return await find(...question)
+      ?? keep(await pay(request, env, { characters: text.length }, () => readAloud(env, language, text)), ...question);
   },
 
   "POST /api/passage": async (request, env) => {
     const { language, index, reviewWords, knownWords, lookups = [] } = await request.json();
     const story = findStory(language);
     if (!Number.isInteger(index) || !story.passages[index]) throw new BadRequest("Unknown passage");
-    return rewritePassage(client(env), story, index, {
+    const reader = {
       reviewWords: vocabulary(reviewWords, 3),
       knownWords: vocabulary(knownWords, 10),
       lookups: lookupList(lookups, 12),
-    });
+    };
+    return pay(request, env, { dollars: mostForRewrite() }, spend => rewritePassage(client(env), story, index, reader, spend));
+  },
+
+  // How much each day cost, and which days reached the limit. Open on your own
+  // computer. Online, it needs ?key= with the USAGE_KEY secret.
+  "GET /api/usage": async (request, env) => {
+    const { hostname, searchParams } = new URL(request.url);
+    const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+    if (!isLocal && !(env.USAGE_KEY && searchParams.get("key") === env.USAGE_KEY)) throw new BadRequest("Not allowed");
+    return new Response(await budget(env).report(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   },
 };
 
@@ -82,6 +144,7 @@ function client(env) {
 
 function failure(error) {
   if (error instanceof BadRequest || error instanceof SyntaxError) return [400, error.message];
+  if (error instanceof LimitReached) return [429, LIMITS[error.message]];
   if (error instanceof VoiceError) return [502, error.message];
   if (error instanceof Anthropic.AuthenticationError) return [502, "The Claude key was not accepted."];
   if (error instanceof Anthropic.RateLimitError) return [503, "The model is busy. Try again in a minute."];
@@ -95,11 +158,12 @@ export default {
     const route = routes[`${request.method} ${new URL(request.url).pathname}`];
     if (!route) return Response.json({ error: "Not found" }, { status: 404 });
     try {
+      if (request.method === "POST" && !await budget(env).allowRequest(await visitor(request, env))) throw new LimitReached("rate");
       const reply = await route(request, env);
       return reply instanceof Response ? reply : Response.json(reply);
     } catch (error) {
       const [status, message] = failure(error);
-      console.error(status, error.name, error.message);
+      if (status !== 429) console.error(status, error.name, error.message);
       return Response.json({ error: message }, { status });
     }
   },

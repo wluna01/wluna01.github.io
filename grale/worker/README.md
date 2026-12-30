@@ -35,6 +35,18 @@ Needs Node 22.19 or newer.
 The terminal prints the size and approximate cost of every request. Audio is
 kept in `.wrangler/`, so replaying a passage isn't paid for twice.
 
+## Limits
+
+Set in `wrangler.jsonc`: $5 a day for everyone together, $2 a day for one
+internet address, and 120 requests a minute for one internet address. Days
+follow UTC. When a limit is reached, readers get the saved passages and
+definitions and their browser's voice.
+
+http://localhost:8000/api/usage shows what each day cost and which days reached
+the limit. Online, it will need a `USAGE_KEY` secret, passed as `?key=`.
+
+## Without a key
+
 `npm start` stops with "not found" if the key file is missing. To use the demo
 without a key, run `python3 -m http.server 8000` from the top of the repository
 instead, and it shows the saved samples.

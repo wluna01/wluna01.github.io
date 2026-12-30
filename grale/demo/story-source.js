@@ -39,14 +39,26 @@ async function ask(path, body) {
     body: JSON.stringify(body),
   });
   const reply = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(reply.error ?? "The model couldn’t be reached.");
+  if (!response.ok) {
+    throw Object.assign(new Error(reply.error ?? "The model couldn’t be reached."), { isLimit: response.status === 429 });
+  }
   return reply;
 }
 
 // Every word of a passage with what it means there:
 // { word: { lemma, meaning, partOfSpeech } }
 export async function defineWords(story, index, text) {
-  if (live) return (await ask("/api/definitions", { language: story.language, text })).words;
+  const { original, rewrite } = story.passages[index];
+  if (live) {
+    try {
+      return (await ask("/api/definitions", { language: story.language, text })).words;
+    } catch (error) {
+      // The saved definitions cover the saved texts. For a live rewrite, they
+      // only help if there is no point in trying again.
+      if (!error.isLimit && text !== original && text !== rewrite?.text) throw error;
+      console.error(error);
+    }
+  }
   // "Well" is a water well in one passage, so a passage's own glosses win.
   const glosses = { ...story.glossary, ...story.passages[index].glosses };
   return Object.fromEntries((text.match(WORD) ?? []).map(normalize)

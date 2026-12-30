@@ -15,11 +15,21 @@ export class UnusableReply extends Error {}
 
 const normalize = word => word.toLowerCase().replaceAll("’", "'");
 
-function check(response, model, purpose) {
+// The most a request can cost: its longest possible answer, and a generous
+// allowance for the prompt.
+const MOST_WORDS_OUT = 4000;
+const MOST_REWRITE_OUT = 6000;
+const most = (model, tokensOut) => (5000 * PRICES[model][0] + tokensOut * PRICES[model][1]) / 1e6;
+export const mostForWords = text => batchesOf(text).length * most(DEFINER, MOST_WORDS_OUT);
+export const mostForRewrite = () => most(REWRITER, MOST_REWRITE_OUT);
+
+// Reports the cost to spend(), then makes sure the answer is complete.
+function check(response, model, purpose, spend) {
   const { input_tokens, output_tokens } = response.usage;
   const [input, output] = PRICES[model];
   const cost = (input_tokens * input + output_tokens * output) / 1e6;
   console.log(`${purpose}: ${input_tokens} tokens in, ${output_tokens} out, about $${cost.toFixed(5)}`);
+  spend(cost);
   if (response.stop_reason !== "end_turn") throw new UnusableReply(`${purpose}: ${response.stop_reason}`);
 }
 
@@ -45,13 +55,17 @@ const DEFINITIONS = jsonSchemaOutputFormat({
   additionalProperties: false,
 });
 
-// Defines every distinct word of a passage in its context, in several small
-// requests at once so the reader waits for the slowest rather than the sum.
-export async function defineWords(client, { language, glossLanguage }, text) {
+function batchesOf(text) {
   const words = [...new Set((text.match(WORD) ?? []).map(normalize))];
   const batches = [];
   for (let i = 0; i < words.length; i += WORDS_PER_REQUEST) batches.push(words.slice(i, i + WORDS_PER_REQUEST));
+  return batches;
+}
 
+// Defines every distinct word of a passage in its context, in several small
+// requests at once so the reader waits for the slowest rather than the sum.
+export async function defineWords(client, { language, glossLanguage }, text, spend) {
+  const batches = batchesOf(text);
   const system = `You write the pop-up dictionary for a graded reader. The reader is learning ${LANGUAGES[language]} and speaks ${LANGUAGES[glossLanguage]}.
 
 For each listed word, give:
@@ -60,20 +74,23 @@ For each listed word, give:
 - partOfSpeech: how the word is used in this passage. Use "other" for articles, pronouns, prepositions, conjunctions, numbers and names.
 - meaning: what the word means in this passage, in ${LANGUAGES[glossLanguage]}. Give a short translation of one to six words, matching the form used, and not the most common sense if the passage uses another. If the word is part of a fixed phrase, add the phrase and its meaning after a semicolon.`;
 
-  const replies = await Promise.all(batches.map(async batch => {
+  // Wait for all of them even if one fails, because the others are still billed.
+  const replies = await Promise.allSettled(batches.map(async batch => {
     const response = await client.messages.parse({
       model: DEFINER,
-      max_tokens: 8000,
+      max_tokens: MOST_WORDS_OUT,
       output_config: { effort: "low", format: DEFINITIONS },
       system,
       messages: [{ role: "user", content: `<passage>\n${text}\n</passage>\n\n<words>\n${batch.join("\n")}\n</words>` }],
     });
-    check(response, DEFINER, "Definitions");
+    check(response, DEFINER, "Definitions", spend);
     return response.parsed_output?.words ?? [];
   }));
 
-  const asked = new Set(words);
-  return Object.fromEntries(replies.flat()
+  const failed = replies.find(reply => reply.status === "rejected");
+  if (failed) throw failed.reason;
+  const asked = new Set(batches.flat());
+  return Object.fromEntries(replies.flatMap(reply => reply.value)
     .map(({ word, ...entry }) => [normalize(word), entry])
     .filter(([word]) => asked.has(word)));
 }
@@ -113,7 +130,7 @@ function isTrue({ before, after }, original, rewrite) {
 // words due for review, and otherwise stay close to the author. It also asks
 // what was changed, so the reader can see why. Lookups are the words the
 // reader has asked about: [{ word, lemma, sentence }].
-export async function rewritePassage(client, story, index, { reviewWords, knownWords, lookups }) {
+export async function rewritePassage(client, story, index, { reviewWords, knownWords, lookups }, spend) {
   const { language, glossLanguage, title, author, passages } = story;
   const { original } = passages[index];
   const system = `You adapt stories for people reading in their second language. You are rewriting "${title}" (${author}) passage by passage, in ${LANGUAGES[language]}. The reader speaks ${LANGUAGES[glossLanguage]}.
@@ -144,12 +161,12 @@ changes: up to three of the changes that matter most to this reader, comparing y
   ];
   const response = await client.messages.parse({
     model: REWRITER,
-    max_tokens: 16000,
+    max_tokens: MOST_REWRITE_OUT,
     output_config: { effort: "low", format: REWRITE },
     system,
     messages: [{ role: "user", content: parts.filter(Boolean).join("\n\n") }],
   });
-  check(response, REWRITER, "Rewrite");
+  check(response, REWRITER, "Rewrite", spend);
   const text = response.parsed_output?.text.trim();
   if (!text) throw new UnusableReply("Rewrite: empty");
   const changes = response.parsed_output.changes.filter(change => {

@@ -4,7 +4,6 @@ const VOICES = {
   en: { languageCode: "en-US", name: "en-US-Neural2-C" },
   es: { languageCode: "es-US", name: "es-US-Neural2-A" },
 };
-const PRICE = 16; // $ per million characters, after the first million each month
 
 export class VoiceError extends Error {}
 
@@ -38,22 +37,12 @@ async function synthesize(env, voice, text) {
   if (!response.ok) throw new VoiceError(await explain(response, env.GOOGLE_TTS_API_KEY));
   const { audioContent } = await response.json();
   if (!audioContent) throw new VoiceError("The Google voice didn’t answer.");
-  console.log(`Audio: ${text.length} characters, about $${(text.length * PRICE / 1e6).toFixed(5)} beyond the free million a month`);
+  console.log(`Audio: ${text.length} characters`);
   return Uint8Array.from(atob(audioContent), char => char.charCodeAt(0));
 }
 
-// Audio is kept for a month, so a passage is paid for once however often it is
-// played. The page changes the speed itself, which costs nothing.
+export const voiceName = language => VOICES[language].name;
+
 export async function readAloud(env, language, text) {
-  const voice = VOICES[language];
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${voice.name}\n${text}`));
-  const hash = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
-  const key = `https://audio.invalid/${hash}`;
-  const kept = await caches.default.match(key);
-  if (kept) return kept;
-  const audio = new Response(await synthesize(env, voice, text), {
-    headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000" },
-  });
-  await caches.default.put(key, audio.clone());
-  return audio;
+  return new Response(await synthesize(env, VOICES[language], text), { headers: { "Content-Type": "audio/mpeg" } });
 }
