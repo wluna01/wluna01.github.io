@@ -1,11 +1,13 @@
 // The part of the demo that holds the API key. The page only ever talks to
-// these three addresses:
-//   GET  /api/status       is a live model available?
+// these four addresses:
+//   GET  /api/status       { live, voice }: which keys are there?
 //   POST /api/definitions  { language, text }                             -> { words }
 //   POST /api/passage      { language, index, reviewWords, knownWords }   -> { text }
+//   POST /api/speech       { language, text }                             -> MP3 audio
 
 import Anthropic from "@anthropic-ai/sdk";
 import { defineWords, rewritePassage, UnusableReply } from "./models.js";
+import { readAloud, VoiceError } from "./voice.js";
 import alice from "../../demo/stories/alice.json";
 import tortuga from "../../demo/stories/tortuga.json";
 
@@ -20,6 +22,11 @@ function findStory(language) {
   return STORIES[language];
 }
 
+function passageText(text) {
+  if (typeof text !== "string" || !text.trim() || text.length > MAX_TEXT) throw new BadRequest("Bad text");
+  return text;
+}
+
 // Only plain words go into a prompt, so a list can't carry instructions.
 function vocabulary(list, limit) {
   if (!Array.isArray(list)) throw new BadRequest("Expected a list of words");
@@ -27,13 +34,21 @@ function vocabulary(list, limit) {
 }
 
 const routes = {
-  "GET /api/status": async (_, env) => ({ live: Boolean(env.ANTHROPIC_API_KEY) }),
+  "GET /api/status": async (_, env) => ({
+    live: Boolean(env.ANTHROPIC_API_KEY),
+    voice: Boolean(env.GOOGLE_TTS_API_KEY),
+  }),
 
   "POST /api/definitions": async (request, env) => {
     const { language, text } = await request.json();
     const story = findStory(language);
-    if (typeof text !== "string" || !text.trim() || text.length > MAX_TEXT) throw new BadRequest("Bad text");
-    return { words: await defineWords(client(env), story, text) };
+    return { words: await defineWords(client(env), story, passageText(text)) };
+  },
+
+  "POST /api/speech": async (request, env) => {
+    const { language, text } = await request.json();
+    findStory(language);
+    return readAloud(env, language, passageText(text));
   },
 
   "POST /api/passage": async (request, env) => {
@@ -53,7 +68,8 @@ function client(env) {
 
 function failure(error) {
   if (error instanceof BadRequest || error instanceof SyntaxError) return [400, error.message];
-  if (error instanceof Anthropic.AuthenticationError) return [502, "The API key was not accepted."];
+  if (error instanceof VoiceError) return [502, error.message];
+  if (error instanceof Anthropic.AuthenticationError) return [502, "The Claude key was not accepted."];
   if (error instanceof Anthropic.RateLimitError) return [503, "The model is busy. Try again in a minute."];
   if (error instanceof Anthropic.APIConnectionError) return [502, "The model couldn’t be reached."];
   if (error instanceof Anthropic.AnthropicError || error instanceof UnusableReply) return [502, "The model couldn’t answer."];
@@ -65,7 +81,8 @@ export default {
     const route = routes[`${request.method} ${new URL(request.url).pathname}`];
     if (!route) return Response.json({ error: "Not found" }, { status: 404 });
     try {
-      return Response.json(await route(request, env));
+      const reply = await route(request, env);
+      return reply instanceof Response ? reply : Response.json(reply);
     } catch (error) {
       const [status, message] = failure(error);
       console.error(status, error.name, error.message);

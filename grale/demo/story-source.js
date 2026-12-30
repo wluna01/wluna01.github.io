@@ -20,15 +20,16 @@ export async function loadStory(language) {
 
 let live = false;
 
-// Finds out whether live models are available. Returns true if they are.
+// Asks the backend what it has keys for. Returns { live, voice }.
 export async function connect() {
   try {
     const response = await fetch("/api/status");
-    live = response.ok && (await response.json()).live === true;
+    const status = response.ok ? await response.json() : {};
+    live = status.live === true;
+    return { live, voice: status.voice === true };
   } catch {
-    live = false;
+    return { live, voice: false };
   }
-  return live;
 }
 
 async function ask(path, body) {

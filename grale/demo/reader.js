@@ -1,5 +1,5 @@
 import { LANGUAGES, WORD, connect, defineWords, loadStory, nextPassage, normalize } from "./story-source.js";
-import { canSpeak, setRate, speak, stop } from "./speech.js";
+import { canSpeak, setRate, speak, stop, useGoogle } from "./speech.js";
 import * as storage from "./storage.js";
 import * as vocabulary from "./vocabulary.js";
 
@@ -17,7 +17,7 @@ let current = null;
 let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
 const opened = new Set(); // looked-up words whose meaning is showing in the list
-let paused = null;   // { passage, from }: a read-through that a button interrupted
+let paused = null;   // { passage, from }: where a read-through was that a button interrupted
 let busy = false;
 
 const story = () => stories[current];
@@ -36,12 +36,12 @@ function setPlaying(button, isPlaying) {
   else button.textContent = isPlaying ? "Stop" : "Hear it";
 }
 
-// Stops the voice and returns the sentence it had reached.
+// Stops the voice and returns the position it had reached.
 function silence() {
-  const sentence = stop();
+  const position = stop();
   if (playing?.button) setPlaying(playing.button, false);
   playing = null;
-  return sentence;
+  return position;
 }
 
 function endAudio() {
@@ -49,27 +49,32 @@ function endAudio() {
   paused = null;
 }
 
-function play(text, { button = null, passage = null, from = 0, onEnd }) {
+function play(text, { button = null, passage = null, from, onEnd }) {
   silence();
-  $("message").textContent = "";
   const { language } = story();
-  const started = speak(text, language, completed => {
-    silence();
-    onEnd(completed);
-  }, from);
-  if (!started) {
-    $("message").textContent = `This browser has no ${LANGUAGES[language].englishName} voice installed, so it can’t read this aloud.`;
-    return false;
-  }
   playing = { button, passage };
   if (button) setPlaying(button, true);
-  return true;
+  speak(text, language, {
+    from,
+    onEnd: completed => {
+      silence();
+      onEnd(completed);
+    },
+    onProblem: (problem, isReading) => {
+      const fallback = isReading ? "Using this browser’s voice instead."
+        : `This browser has no ${LANGUAGES[language].englishName} voice installed, so it can’t read this aloud.`;
+      $("message").textContent = [problem, fallback].filter(Boolean).join(" ");
+      if (isReading) return;
+      if (passage) setAudio(false);
+      else endAudio();
+    },
+  });
 }
 
 // The automatic read-through of a passage. Finishing it earns the replay icon.
-function readPassage(passage, from = 0) {
+function readPassage(passage, from) {
   passage.heard = false;
-  return play(passage.text, { passage, from, onEnd: completed => {
+  play(passage.text, { passage, from, onEnd: completed => {
     if (!completed) return;
     passage.heard = true;
     save();
@@ -85,18 +90,19 @@ function resumePassage() {
 }
 
 // "Hear it" and replay buttons. They interrupt an automatic read-through,
-// which picks up afterwards at the sentence it had reached.
+// which picks up afterwards where it left off.
 function playButton(button, text) {
   const wasPlaying = playing?.button === button;
   const passage = playing?.passage;
   const from = silence();
+  $("message").textContent = "";
   if (passage) paused = { passage, from };
   if (wasPlaying) resumePassage();
-  else if (!play(text, { button, onEnd: resumePassage })) paused = null;
+  else play(text, { button, onEnd: resumePassage });
 }
 
 function hearButton(word) {
-  const button = element("button", { type: "button", textContent: "Hear it", hidden: !canSpeak });
+  const button = element("button", { type: "button", textContent: "Hear it", hidden: !canSpeak() });
   button.addEventListener("click", () => playButton(button, word));
   return button;
 }
@@ -125,7 +131,10 @@ function showReplays() {
 function setAudio(on) {
   endAudio();
   audio = on;
-  if (on && !readPassage(session().shown.at(-1))) audio = false;
+  if (on) {
+    $("message").textContent = "";
+    readPassage(session().shown.at(-1)); // turns audio off again if there is no voice
+  }
   $("audio").setAttribute("aria-checked", audio);
   $("speed").hidden = !audio;
   showReplays();
@@ -407,17 +416,18 @@ function reset() {
 }
 
 try {
-  const [live] = await Promise.all([
+  const [{ live, voice }] = await Promise.all([
     connect(),
     ...Object.keys(LANGUAGES).map(async id => { stories[id] = await loadStory(id); }),
   ]);
+  if (voice) useGoogle();
   $("source").textContent = live
     ? "Definitions are written live by Claude Haiku, and simplified passages by Claude Sonnet."
     : "Definitions and simplified passages are saved samples, not live model output.";
   $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
     element("option", { value: id, lang: id, textContent: name })));
   $("language").addEventListener("change", () => openLanguage($("language").value));
-  $("audio-controls").hidden = !canSpeak;
+  $("audio-controls").hidden = !canSpeak();
   $("audio").addEventListener("click", () => setAudio(!audio));
   $("speed").append(...SPEEDS.map(speedOption));
   $("continue").addEventListener("click", () => advance());
