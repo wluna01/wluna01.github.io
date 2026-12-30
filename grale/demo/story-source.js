@@ -2,6 +2,8 @@
 // running and has a key, they come from live models. Otherwise, as on a plain
 // file server, they come from the samples saved with each story.
 
+import { BACKEND } from "./config.js";
+
 export const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
 export const normalize = word => word.toLowerCase().replaceAll("’", "'");
 
@@ -18,12 +20,17 @@ export async function loadStory(language) {
   return response.json();
 }
 
+// On GitHub Pages the backend is somewhere else. Everywhere else, it is
+// whatever serves this page.
+const backend = location.hostname.endsWith(".github.io") ? BACKEND : "";
+export const api = path => `${backend}/api/${path}`;
+
 let live = false;
 
 // Asks the backend what it has keys for. Returns { live, voice }.
 export async function connect() {
   try {
-    const response = await fetch("/api/status");
+    const response = await fetch(api("status"), { signal: AbortSignal.timeout(5000) });
     const status = response.ok ? await response.json() : {};
     live = status.live === true;
     return { live, voice: status.voice === true };
@@ -33,7 +40,7 @@ export async function connect() {
 }
 
 async function ask(path, body) {
-  const response = await fetch(path, {
+  const response = await fetch(api(path), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -51,7 +58,7 @@ export async function defineWords(story, index, text) {
   const { original, rewrite } = story.passages[index];
   if (live) {
     try {
-      return (await ask("/api/definitions", { language: story.language, text })).words;
+      return (await ask("definitions", { language: story.language, text })).words;
     } catch (error) {
       // The saved definitions cover the saved texts. For a live rewrite, they
       // only help if there is no point in trying again.
@@ -79,7 +86,7 @@ export async function nextPassage(story, index, reader) {
   const sample = rewrite ? { text: rewrite.text, changes: rewrite.changes } : { text: original };
   if (!live) return sample;
   try {
-    return await ask("/api/passage", { language: story.language, index, ...reader });
+    return await ask("passage", { language: story.language, index, ...reader });
   } catch (error) {
     return { ...sample, problem: error.message };
   }

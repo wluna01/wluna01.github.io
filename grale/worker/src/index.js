@@ -7,13 +7,14 @@
 // GET /api/usage is for the owner. The paid ones answer 429 when a limit is reached.
 
 import Anthropic from "@anthropic-ai/sdk";
-import { find, keep } from "./kept.js";
+import { keep } from "./kept.js";
 import { defineWords, mostForRewrite, mostForWords, rewritePassage, UnusableReply } from "./models.js";
 import { readAloud, VoiceError, voiceName } from "./voice.js";
 import alice from "../../demo/stories/alice.json";
 import tortuga from "../../demo/stories/tortuga.json";
 
 export { Budget } from "./budget.js";
+export { Kept } from "./kept.js";
 
 const STORIES = { en: alice, es: tortuga };
 const MAX_TEXT = 3000;
@@ -100,19 +101,21 @@ const routes = {
     const { language, text } = await request.json();
     const story = findStory(language);
     passageText(text);
-    const question = ["definitions 1", language, text]; // raise the number when the prompt or model changes
-    return await find(...question) ?? keep(Response.json({
-      words: await pay(request, env, { dollars: mostForWords(text) }, spend => defineWords(client(env), story, text, spend)),
-    }), ...question);
+    // Raise the number when the prompt or the model changes.
+    return keep(env, ["definitions 1", language, text], async () => {
+      const words = await pay(request, env, { dollars: mostForWords(text) }, spend => defineWords(client(env), story, text, spend));
+      return { type: "application/json", body: JSON.stringify({ words }) };
+    });
   },
 
   "POST /api/speech": async (request, env) => {
     const { language, text } = await request.json();
     findStory(language);
     passageText(text);
-    const question = ["speech 1", voiceName(language), text];
-    return await find(...question)
-      ?? keep(await pay(request, env, { characters: text.length }, () => readAloud(env, language, text)), ...question);
+    return keep(env, ["speech 1", voiceName(language), text], async () => ({
+      type: "audio/mpeg",
+      body: await pay(request, env, { characters: text.length }, () => readAloud(env, language, text)),
+    }));
   },
 
   "POST /api/passage": async (request, env) => {
@@ -153,18 +156,41 @@ function failure(error) {
   return [500, "Something went wrong."];
 }
 
+// The page is on another address than this Worker, so browsers ask whether it
+// may read the answers. Only the sites in SITES may.
+function allowed(request, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin || origin === new URL(request.url).origin) return {};
+  if (!env.SITES.includes(origin)) return null;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+  };
+}
+
 export default {
   async fetch(request, env) {
-    const route = routes[`${request.method} ${new URL(request.url).pathname}`];
-    if (!route) return Response.json({ error: "Not found" }, { status: 404 });
-    try {
-      if (request.method === "POST" && !await budget(env).allowRequest(await visitor(request, env))) throw new LimitReached("rate");
-      const reply = await route(request, env);
-      return reply instanceof Response ? reply : Response.json(reply);
-    } catch (error) {
-      const [status, message] = failure(error);
-      if (status !== 429) console.error(status, error.name, error.message);
-      return Response.json({ error: message }, { status });
-    }
+    const headers = allowed(request, env);
+    if (!headers) return Response.json({ error: "Not allowed" }, { status: 403 });
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    const response = await answer(request, env);
+    for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+    return response;
   },
 };
+
+async function answer(request, env) {
+  const route = routes[`${request.method} ${new URL(request.url).pathname}`];
+  if (!route) return Response.json({ error: "Not found" }, { status: 404 });
+  try {
+    if (request.method === "POST" && !await budget(env).allowRequest(await visitor(request, env))) throw new LimitReached("rate");
+    const reply = await route(request, env);
+    return reply instanceof Response ? reply : Response.json(reply);
+  } catch (error) {
+    const [status, message] = failure(error);
+    if (status !== 429) console.error(status, error.name, error.message);
+    return Response.json({ error: message }, { status });
+  }
+}

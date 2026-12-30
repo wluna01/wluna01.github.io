@@ -4,6 +4,8 @@
 // A position says where reading stopped, so it can pick up from there. It is
 // { seconds } for Google's audio and { sentence } for the browser's voice.
 
+import { api } from "./story-source.js";
+
 const synth = window.speechSynthesis;
 synth?.getVoices(); // some browsers only start loading voices when asked
 
@@ -68,7 +70,7 @@ function unlock() {
 }
 
 async function fetchClip(text, language) {
-  const response = await fetch("/api/speech", {
+  const response = await fetch(api("speech"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ language, text }),

@@ -5,13 +5,19 @@
   // Serves the whole site locally, so the demo runs at one address.
   // .assetsignore at the top of the repository leaves this folder out.
   "assets": { "directory": "../..", "run_worker_first": ["/api/*"] },
-  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+  "durable_objects": { "bindings": [
+    { "name": "BUDGET", "class_name": "Budget" },
+    { "name": "KEPT", "class_name": "Kept" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget", "Kept"] }],
   "vars": {
+    // Sites whose pages may use this Worker, besides its own address.
+    "SITES": ["https://wluna01.github.io"],
     // When a limit is reached, readers get saved passages until midnight UTC.
     "DAILY_DOLLARS": 5, // for everyone together, Claude and Google
     "ADDRESS_DOLLARS": 2, // for one internet address, which a whole office may share
     "REQUESTS_PER_MINUTE": 120 // for one internet address
   },
+  "preview_urls": false,
   "dev": { "ip": "127.0.0.1", "port": 8000 }
 }

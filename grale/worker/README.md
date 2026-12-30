@@ -43,7 +43,24 @@ follow UTC. When a limit is reached, readers get the saved passages and
 definitions and their browser's voice.
 
 http://localhost:8000/api/usage shows what each day cost and which days reached
-the limit. Online, it will need a `USAGE_KEY` secret, passed as `?key=`.
+the limit. Online, it asks for a key.
+
+## Put it online
+
+Needs a free Cloudflare account. From this folder:
+
+```sh
+printf 'USAGE_KEY=%s\n' "$(openssl rand -hex 16)" >> ~/.grale.env   # once
+npx wrangler login                                                   # once
+npm run deploy
+```
+
+This uploads the Worker, a copy of the site, and the keys in `~/.grale.env`,
+which Cloudflare stores as secrets. It prints the Worker's address. Put that in
+`grale/demo/config.js`, so the page on GitHub Pages knows where to ask.
+
+Run `npm run deploy` again after changing this folder or a story. The usage
+page is then at `/api/usage?key=`, followed by your `USAGE_KEY`.
 
 ## Without a key
 

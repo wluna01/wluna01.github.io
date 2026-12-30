@@ -38,11 +38,11 @@ async function synthesize(env, voice, text) {
   const { audioContent } = await response.json();
   if (!audioContent) throw new VoiceError("The Google voice didn’t answer.");
   console.log(`Audio: ${text.length} characters`);
-  return Uint8Array.from(atob(audioContent), char => char.charCodeAt(0));
+  return Uint8Array.fromBase64(audioContent);
 }
 
 export const voiceName = language => VOICES[language].name;
 
 export async function readAloud(env, language, text) {
-  return new Response(await synthesize(env, VOICES[language], text), { headers: { "Content-Type": "audio/mpeg" } });
+  return synthesize(env, VOICES[language], text);
 }

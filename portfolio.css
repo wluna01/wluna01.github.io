@@ -122,8 +122,7 @@ img[src*="images/ink/"] {
 .cover img { width: clamp(140px, 22vw, 245px); }
 .features .card-title { display: block; color: inherit; font: inherit; text-decoration: none; }
 .features .card-title:hover h2 { color: var(--rust); }
-.webinar-links { margin-top: .65em; }
-.webinar-links a + a { position: relative; }
+.features article:has(.card-links) p { margin-block: .5em .3em; }
 
 .home-hero {
   display: grid;

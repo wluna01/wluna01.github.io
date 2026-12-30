@@ -566,7 +566,7 @@ try {
   ]);
   if (voice) useGoogle();
   $("source").textContent = live
-    ? "Definitions are written live by Claude Haiku, and simplified passages by Claude Sonnet."
+    ? "Definitions are written live by Claude Haiku, and simplified passages by Claude Sonnet, which sees the words you looked up."
     : "Definitions and simplified passages are saved samples, not live model output.";
   $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
     element("option", { value: id, lang: id, textContent: name })));

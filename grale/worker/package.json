@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "deploy": "wrangler deploy --secrets-file \"$HOME/.grale.env\"",
     "start": "wrangler dev --env-file \"$HOME/.grale.env\""
   },
   "dependencies": {
