@@ -12,6 +12,7 @@ main.reader > * { max-width: none; margin-inline: 0; }
 .reader button:hover { box-shadow: none; border-color: var(--pine); }
 .reader button:disabled { opacity: .5; cursor: default; }
 #continue { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+#listen, #speed { background: #fff; color: var(--rust); }
 .hint { font-style: italic; }
 #passages { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding-inline: clamp(1rem, 3vw, 2rem); margin-block: 1.4rem; }
 .passage { padding-block: 1.4rem; outline: none; }
