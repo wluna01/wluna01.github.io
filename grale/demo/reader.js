@@ -67,6 +67,7 @@ function play(text, { button = null, passage = null, from = 0, onEnd }) {
 
 // The automatic read-through of a passage. Finishing it earns the replay icon.
 function readPassage(passage, from = 0) {
+  passage.heard = false;
   return play(passage.text, { passage, from, onEnd: completed => {
     if (!completed) return;
     passage.heard = true;
@@ -111,10 +112,12 @@ function replayButton(passage) {
   return button;
 }
 
+// Earlier passages can always be replayed. The newest has to be read through first.
 function showReplays() {
-  session().shown.forEach((passage, index) => {
+  const { shown } = session();
+  shown.forEach((passage, index) => {
     const button = $("passages").children[index]?.querySelector(".replay");
-    if (button) button.hidden = !audio || !passage.heard;
+    if (button) button.hidden = !audio || (index === shown.length - 1 && !passage.heard);
   });
 }
 
