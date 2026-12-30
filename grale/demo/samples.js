@@ -2,10 +2,10 @@
 // Today it reads saved samples. A live model can replace define() and
 // nextPassage() without changes to the page.
 
-// One story per language.
+// One story per language. The first is the default.
 export const LANGUAGES = {
-  en: { name: "English", englishName: "English", story: "alice" },
   es: { name: "Español", englishName: "Spanish", story: "tortuga" },
+  en: { name: "English", englishName: "English", story: "alice" },
 };
 
 export async function loadStory(language) {
@@ -23,9 +23,9 @@ export async function define(story, passageIndex, word) {
   return entry ? { lemma: entry[0], meaning: entry[1] } : null;
 }
 
-// As in the original GRALE, a reader who hasn't looked anything up is taken
-// to be ready for the author's own text.
-export async function nextPassage(story, index, lookedUp) {
+// As in the original GRALE, a reader with no words due for review is taken to
+// be ready for the author's own text.
+export async function nextPassage(story, index, reviewWords) {
   const { original, rewrite } = story.passages[index];
-  return { text: rewrite && lookedUp.length ? rewrite.text : original };
+  return { text: rewrite && reviewWords.length ? rewrite.text : original };
 }
