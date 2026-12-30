@@ -34,18 +34,25 @@
           <button id="continue" type="button">Read More</button>
         </div>
       </section>
-      <aside class="dictionary" aria-labelledby="dictionary-title">
-        <h2 id="dictionary-title">Dictionary</h2>
-        <div id="definition" aria-live="polite"></div>
-        <h3>Words you looked up</h3>
-        <ul id="looked-up"></ul>
-        <details>
-          <summary id="known-count"></summary>
-          <p class="note">You read these without looking them up.</p>
-          <div id="known"></div>
-        </details>
-        <button id="reset" type="button">Clear my words and place</button>
-      </aside>
+      <div class="side">
+        <section class="dictionary" aria-labelledby="dictionary-title">
+          <h2 id="dictionary-title">Dictionary</h2>
+          <div id="definition" aria-live="polite"></div>
+          <h3>Words you looked up</h3>
+          <ul id="looked-up"></ul>
+          <details>
+            <summary id="known-count"></summary>
+            <p class="note">You read these without looking them up.</p>
+            <div id="known"></div>
+          </details>
+          <button id="reset" type="button">Clear my words and place</button>
+        </section>
+        <section class="original" id="original" aria-labelledby="original-title" hidden>
+          <h2 id="original-title">Original</h2>
+          <div id="original-text"></div>
+          <button id="original-close" type="button">Close</button>
+        </section>
+      </div>
     </main>
     <footer>
       <p class="note">Demo in progress. <span id="source"></span> Your words and place are saved only in this browser.</p>

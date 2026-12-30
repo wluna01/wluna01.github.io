@@ -18,6 +18,7 @@ let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
 const opened = new Set(); // looked-up words whose meaning is showing in the list
 let paused = null;   // { passage, from }: where a read-through was that a button interrupted
+let compared = null; // index of the passage whose original is in the side panel
 let busy = false;
 
 const story = () => stories[current];
@@ -172,19 +173,36 @@ function paragraphs(text, passageIndex) {
   });
 }
 
-// A toggle under a rewritten passage that shows the author's version.
-function comparison(original) {
-  const text = element("div", { className: "original", lang: story().language, hidden: true },
-    ...original.split("\n\n").map(paragraph => element("p", { textContent: paragraph })));
-  const toggle = element("button", { type: "button", className: "compare" });
-  const show = open => {
-    text.hidden = !open;
-    toggle.textContent = open ? "Hide original" : "Compare with original";
-    toggle.setAttribute("aria-expanded", open);
-  };
-  show(false);
-  toggle.addEventListener("click", () => show(text.hidden));
-  return [toggle, text];
+// Shows the author's version of a passage in the side panel, in place of any
+// other. With no passage, closes the panel.
+function showOriginal(index) {
+  compared = index;
+  const isOpen = index !== null;
+  $("original").hidden = !isOpen;
+  $("original-text").lang = story().language;
+  $("original-text").replaceChildren(...(isOpen ? story().passages[index].original.split("\n\n") : [])
+    .map(paragraph => element("p", { textContent: paragraph })));
+  $("original").scrollTop = 0;
+  labelComparisons();
+  // On a phone, the two panels share one small scrolling area.
+  const side = $("original").parentElement;
+  if (isOpen) side.scrollTop = $("original").offsetTop;
+}
+
+function labelComparisons() {
+  for (const link of document.querySelectorAll(".compare")) {
+    const isOpen = Number(link.value) === compared;
+    link.textContent = isOpen ? "Hide original" : "Compare with original";
+    link.setAttribute("aria-expanded", isOpen);
+  }
+}
+
+function compareLink(index) {
+  const link = element("button", { type: "button", className: "compare", value: index, textContent: "Compare with original" });
+  link.setAttribute("aria-controls", "original");
+  link.setAttribute("aria-expanded", false);
+  link.addEventListener("click", () => showOriginal(index === compared ? null : index));
+  return link;
 }
 
 function passageNode(passage, index) {
@@ -192,7 +210,7 @@ function passageNode(passage, index) {
   text.lastChild.append(" ", replayButton(passage));
   const { original } = story().passages[index];
   return element("section", { className: "passage", tabIndex: -1, ariaLabel: `Passage ${index + 1}` },
-    text, ...(passage.text === original ? [] : comparison(original)));
+    text, ...(passage.text === original ? [] : [compareLink(index)]));
 }
 
 // Fetches what the words of a passage mean, once.
@@ -234,6 +252,7 @@ function showNote(word, note) {
 }
 
 function showDefinition(entry) {
+  $("definition").closest(".side").scrollTop = 0; // on a phone, it may be showing the original
   if (playing?.button && $("definition").contains(playing.button)) {
     silence();
     resumePassage();
@@ -366,6 +385,7 @@ async function advance({ scroll = true } = {}) {
     if (problem) $("message").textContent = `${problem} Here is a saved version instead.`;
     if (index === 0) {
       shown.length = 0;
+      showOriginal(null);
       $("passages").replaceChildren();
     }
     shown.push({ text });
@@ -399,6 +419,7 @@ async function openLanguage(id) {
   $("title").lang = story().language;
   $("byline").textContent = story().author;
   $("passages").replaceChildren(...session().shown.map(passageNode));
+  showOriginal(null);
   showDefinition(null);
   if (!session().shown.length) return advance({ scroll: false });
   loadAllWords();
@@ -432,6 +453,7 @@ try {
   $("speed").append(...SPEEDS.map(speedOption));
   $("continue").addEventListener("click", () => advance());
   window.addEventListener("pagehide", stop);
+  $("original-close").addEventListener("click", () => showOriginal(null));
   $("reset").addEventListener("click", reset);
   if (Object.hasOwn(LANGUAGES, saved.language ?? "")) $("language").value = saved.language;
   await openLanguage($("language").value);
