@@ -196,10 +196,6 @@ try {
   $("language").addEventListener("change", () => openLanguage($("language").value));
   $("speed").addEventListener("change", stopReading);
   $("continue").addEventListener("click", advance);
-  $("restart").addEventListener("click", () => {
-    delete sessions[current];
-    openLanguage(current);
-  });
   window.addEventListener("pagehide", stop);
   await openLanguage($("language").value);
 } catch (error) {
