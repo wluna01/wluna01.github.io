@@ -13,7 +13,9 @@ const stories = {};  // language -> its story
 const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck } } }
 const sessions = saved.sessions ??= {};
 let current = null;
-let playing = null;  // the Listen or "Hear it" button in use
+let audio = false;   // whether passages are read aloud as they appear
+let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
+let paused = null;   // { passage, from }: a read-through that a button interrupted
 let busy = false;
 let speed = SPEEDS[0];
 
@@ -27,32 +29,101 @@ function element(tag, props = {}, ...children) {
   return node;
 }
 
-function stopReading() {
-  stop();
-  if (playing) playing.textContent = playing.dataset.label;
-  playing = null;
+function setPlaying(button, isPlaying) {
+  button.classList.toggle("playing", isPlaying);
+  if (button.classList.contains("replay")) button.ariaLabel = isPlaying ? "Stop" : "Replay this passage";
+  else button.textContent = isPlaying ? "Stop" : "Hear it";
 }
 
-function readAloud(button, text) {
-  const wasPlaying = playing === button;
-  stopReading();
+// Stops the voice and returns the sentence it had reached.
+function silence() {
+  const sentence = stop();
+  if (playing?.button) setPlaying(playing.button, false);
+  playing = null;
+  return sentence;
+}
+
+function endAudio() {
+  silence();
+  paused = null;
+}
+
+function play(text, { button = null, passage = null, from = 0, onEnd }) {
+  silence();
   $("message").textContent = "";
-  if (wasPlaying) return;
   const { language } = story();
-  const started = speak(text, language, stopReading);
+  const started = speak(text, language, completed => {
+    silence();
+    onEnd(completed);
+  }, from);
   if (!started) {
     $("message").textContent = `This browser has no ${LANGUAGES[language].englishName} voice installed, so it can’t read this aloud.`;
-    return;
+    return false;
   }
-  playing = button;
-  button.textContent = "Stop";
+  playing = { button, passage };
+  if (button) setPlaying(button, true);
+  return true;
+}
+
+// The automatic read-through of a passage. Finishing it earns the replay icon.
+function readPassage(passage, from = 0) {
+  return play(passage.text, { passage, from, onEnd: completed => {
+    if (!completed) return;
+    passage.heard = true;
+    save();
+    showReplays();
+  } });
+}
+
+function resumePassage() {
+  if (!audio || !paused) return;
+  const { passage, from } = paused;
+  paused = null;
+  readPassage(passage, from);
+}
+
+// "Hear it" and replay buttons. They interrupt an automatic read-through,
+// which picks up afterwards at the sentence it had reached.
+function playButton(button, text) {
+  const wasPlaying = playing?.button === button;
+  const passage = playing?.passage;
+  const from = silence();
+  if (passage) paused = { passage, from };
+  if (wasPlaying) resumePassage();
+  else if (!play(text, { button, onEnd: resumePassage })) paused = null;
 }
 
 function hearButton(word) {
   const button = element("button", { type: "button", textContent: "Hear it", hidden: !canSpeak });
-  button.dataset.label = "Hear it";
-  button.addEventListener("click", () => readAloud(button, word));
+  button.addEventListener("click", () => playButton(button, word));
   return button;
+}
+
+const REPLAY_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path class="again" d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/>
+  <path class="stop" d="M7 7h10v10H7z"/>
+</svg>`;
+
+function replayButton(passage) {
+  const button = element("button", { type: "button", className: "replay", innerHTML: REPLAY_ICON });
+  setPlaying(button, false);
+  button.addEventListener("click", () => playButton(button, passage.text));
+  return button;
+}
+
+function showReplays() {
+  session().shown.forEach((passage, index) => {
+    const button = $("passages").children[index]?.querySelector(".replay");
+    if (button) button.hidden = !audio || !passage.heard;
+  });
+}
+
+function setAudio(on) {
+  endAudio();
+  audio = on;
+  if (on && !readPassage(session().shown.at(-1))) audio = false;
+  $("audio").setAttribute("aria-checked", audio);
+  showReplays();
 }
 
 function useSpeed(value) {
@@ -91,6 +162,7 @@ function paragraphs(text, passageIndex) {
 
 function passageNode(passage, index) {
   const text = element("div", { className: "text", lang: story().language }, ...paragraphs(passage.text, index));
+  text.lastChild.append(" ", replayButton(passage));
   return element("section", { className: "passage", tabIndex: -1, ariaLabel: `Passage ${index + 1}` },
     text);
 }
@@ -108,6 +180,10 @@ async function markWords() {
 }
 
 function showDefinition(entry) {
+  if (playing?.button && $("definition").contains(playing.button)) {
+    silence();
+    resumePassage();
+  }
   if (!entry) {
     $("definition").replaceChildren(element("p", { className: "note", textContent: "Click a word to see what it means here." }));
     return;
@@ -120,12 +196,6 @@ function showDefinition(entry) {
     ]),
     element("p", { lang: glossLanguage, textContent: entry.meaning }),
     hearButton(entry.word));
-}
-
-function untilDue(card) {
-  const minutes = Math.ceil((card.due - Date.now()) / 60_000);
-  if (minutes <= 0) return "review now";
-  return minutes < 60 ? `review in ${minutes} min` : `review in ${Math.round(minutes / 60)} h`;
 }
 
 // Cards saved before parts of speech were added get theirs from the story.
@@ -142,8 +212,7 @@ function showVocabulary() {
   $("looked-up").replaceChildren(...learning.map(card =>
     element("li", {},
       element("b", { lang: language, textContent: card.lemma }), " ",
-      element("span", { lang: glossLanguage, textContent: card.meaning }),
-      element("small", { textContent: untilDue(card) }))));
+      element("span", { lang: glossLanguage, textContent: card.meaning }))));
   if (!learning.length) $("looked-up").append(element("li", { className: "note", textContent: "None yet." }));
   $("known-count").textContent = `Words you seem to know (${known.length})`;
   $("known").replaceChildren(...Object.entries(PARTS_OF_SPEECH).flatMap(([part, heading]) => {
@@ -210,7 +279,6 @@ async function lookUp(word, passageIndex) {
   const id = current;
   const found = await define(story(), passageIndex, word);
   if (id !== current) return;
-  if (playing && playing !== $("listen")) stopReading();
   const { deck } = session();
   if (!found) {
     showDefinition({ word, lemma: word, meaning: "No saved definition for this word." });
@@ -245,7 +313,7 @@ async function advance({ scroll = true } = {}) {
   if (busy) return;
   busy = true;
   $("language").disabled = true;
-  stopReading();
+  endAudio();
   try {
     const { shown, deck } = session();
     vocabulary.finishPassage(deck, await wordsJustRead());
@@ -261,6 +329,8 @@ async function advance({ scroll = true } = {}) {
     labelContinue();
     showVocabulary();
     showPractice();
+    showReplays();
+    if (audio) readPassage(shown.at(-1));
     if (scroll) {
       node.focus({ preventScroll: true });
       node.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
@@ -273,7 +343,7 @@ async function advance({ scroll = true } = {}) {
 }
 
 async function openLanguage(id) {
-  stopReading();
+  endAudio();
   $("message").textContent = "";
   current = saved.language = id;
   sessions[id] ??= { shown: [], deck: {} };
@@ -287,6 +357,8 @@ async function openLanguage(id) {
   labelContinue();
   showVocabulary();
   showPractice();
+  showReplays();
+  if (audio && !session().shown.at(-1).heard) readPassage(session().shown.at(-1));
   await markWords();
 }
 
@@ -301,8 +373,8 @@ try {
   $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
     element("option", { value: id, lang: id, textContent: name })));
   $("language").addEventListener("change", () => openLanguage($("language").value));
-  $("listen").hidden = $("speed").hidden = !canSpeak;
-  $("listen").addEventListener("click", () => readAloud($("listen"), session().shown.at(-1).text));
+  $("audio-controls").hidden = !canSpeak;
+  $("audio").addEventListener("click", () => setAudio(!audio));
   $("speed").addEventListener("click", () => useSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
   useSpeed(speed);
   $("continue").addEventListener("click", () => advance());
@@ -311,7 +383,6 @@ try {
   if (Object.hasOwn(LANGUAGES, saved.language ?? "")) $("language").value = saved.language;
   await openLanguage($("language").value);
   setInterval(() => {
-    showVocabulary();
     if (!$("practice").dataset.card) showPractice();
   }, 15_000);
 } catch (error) {

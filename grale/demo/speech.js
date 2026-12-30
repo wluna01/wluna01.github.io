@@ -3,6 +3,7 @@
 const synth = window.speechSynthesis;
 let run = 0;
 let rate = 1;
+let sentence = 0; // the one being read
 let restartSentence = null; // set while something is being read
 
 export const canSpeak = Boolean(synth);
@@ -13,10 +14,12 @@ function findVoice(language) {
   return voices.find(v => v.default) ?? voices[0];
 }
 
+// Returns the sentence it stopped at, so reading can pick up from there.
 export function stop() {
   run++;
   synth?.cancel();
   restartSentence = null;
+  return sentence;
 }
 
 // A voice can't change speed mid-sentence, so if one is being read, it starts
@@ -27,8 +30,9 @@ export function setRate(value) {
 }
 
 // Returns false if this device has no voice for the language, because an
-// English voice reading Spanish would teach the wrong pronunciation.
-export function speak(text, language, onEnd = () => {}) {
+// English voice reading Spanish would teach the wrong pronunciation. onEnd gets
+// true if the text was read to its end.
+export function speak(text, language, onEnd = () => {}, from = 0) {
   stop();
   const voice = findVoice(language);
   if (!voice) return false;
@@ -36,10 +40,11 @@ export function speak(text, language, onEnd = () => {}) {
   const sentences = text.match(/[^.!?]+[.!?]*[”"»]?\s*/g) ?? [text];
   const readFrom = index => {
     const current = ++run;
+    sentence = index;
     if (synth.speaking) synth.cancel();
     if (index === sentences.length) {
       restartSentence = null;
-      onEnd();
+      onEnd(true);
       return;
     }
     const utterance = new SpeechSynthesisUtterance(sentences[index]);
@@ -47,10 +52,10 @@ export function speak(text, language, onEnd = () => {}) {
     utterance.lang = voice.lang;
     utterance.rate = rate;
     utterance.onend = () => { if (current === run) readFrom(index + 1); };
-    utterance.onerror = () => { if (current === run) { stop(); onEnd(); } };
+    utterance.onerror = () => { if (current === run) { stop(); onEnd(false); } };
     restartSentence = () => readFrom(index);
     synth.speak(utterance);
   };
-  readFrom(0);
+  readFrom(from);
   return true;
 }

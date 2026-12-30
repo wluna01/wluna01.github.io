@@ -24,11 +24,14 @@
         <h1 id="title"></h1>
         <p class="note" id="byline"></p>
         <p class="hint">Click on words you don’t know to see their definition. The story will adapt to your reading level.</p>
+        <div class="controls" id="audio-controls">
+          <button id="audio" type="button" role="switch" aria-checked="false">Audio</button>
+          <button id="speed" type="button"></button>
+        </div>
+        <p class="note" id="message" role="status"></p>
         <div id="passages"></div>
         <div class="controls">
           <button id="continue" type="button">Read More</button>
-          <button id="listen" type="button" data-label="Listen">Listen</button>
-          <button id="speed" type="button"></button>
         </div>
       </section>
       <aside class="dictionary" aria-labelledby="dictionary-title">
@@ -45,7 +48,6 @@
         <button id="reset" type="button">Clear my words and place</button>
       </aside>
     </main>
-    <p class="note" id="message" role="status"></p>
     <footer>
       <p class="note">Demo in progress. Definitions and simplified passages are saved samples, not live model output. Your words and place are saved only in this browser.</p>
     </footer>
