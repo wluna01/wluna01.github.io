@@ -35,6 +35,8 @@ main.reader > * { max-width: none; margin-inline: 0; }
 #practice .controls { gap: .5em; }
 .dictionary summary { font-size: 17px; }
 #known { font-size: 16px; }
+.dictionary h4 { font: 17px/1.3 var(--title); color: var(--pine); margin: .8em 0 0; }
+.dictionary #known p { margin-top: .1em; }
 .reader #reset { padding: 0; border: 0; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
 #message:empty { display: none; }
 @media (max-width: 800px) {

@@ -20,7 +20,9 @@ export async function loadStory(language) {
 export async function define(story, passageIndex, word) {
   const key = word.toLowerCase().replaceAll("’", "'");
   const entry = story.passages[passageIndex].glosses?.[key] ?? story.glossary[key];
-  return entry ? { lemma: entry[0], meaning: entry[1] } : null;
+  if (!entry) return null;
+  const [lemma, meaning, partOfSpeech = story.partsOfSpeech[lemma]] = entry;
+  return { lemma, meaning, partOfSpeech };
 }
 
 // As in the original GRALE, a reader with no words due for review is taken to

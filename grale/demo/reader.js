@@ -7,6 +7,7 @@ const $ = id => document.getElementById(id);
 const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
 
 const SPEEDS = [1, 0.75, 1.25];
+const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
 const stories = {};  // language -> its story
 const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck } } }
@@ -127,6 +128,12 @@ function untilDue(card) {
   return minutes < 60 ? `review in ${minutes} min` : `review in ${Math.round(minutes / 60)} h`;
 }
 
+// Cards saved before parts of speech were added get theirs from the story.
+function partOfSpeech(card) {
+  const part = card.partOfSpeech ?? story().partsOfSpeech[card.lemma];
+  return Object.hasOwn(PARTS_OF_SPEECH, part ?? "") ? part : "other";
+}
+
 function showVocabulary() {
   const { deck } = session();
   const { language, glossLanguage } = story();
@@ -139,8 +146,15 @@ function showVocabulary() {
       element("small", { textContent: untilDue(card) }))));
   if (!learning.length) $("looked-up").append(element("li", { className: "note", textContent: "None yet." }));
   $("known-count").textContent = `Words you seem to know (${known.length})`;
-  $("known").lang = language;
-  $("known").textContent = known.map(card => card.lemma).sort((a, b) => a.localeCompare(b, language)).join(", ");
+  $("known").replaceChildren(...Object.entries(PARTS_OF_SPEECH).flatMap(([part, heading]) => {
+    const words = known.filter(card => partOfSpeech(card) === part).map(card => card.lemma);
+    if (!words.length) return [];
+    words.sort((a, b) => a.localeCompare(b, language));
+    return [
+      element("h4", { textContent: `${heading} (${words.length})` }),
+      element("p", { lang: language, textContent: words.join(", ") }),
+    ];
+  }));
 }
 
 function button(label, onClick) {
@@ -185,11 +199,9 @@ function showCard() {
   $("practice").replaceChildren(element("p", { className: "headword", lang: language, textContent: card.word }), reveal);
 }
 
-function showProgress() {
-  const read = session().shown.length;
-  const total = story().passages.length;
-  $("progress").textContent = read === total ? `Passage ${read} of ${total}. That’s the end of this sample.` : `Passage ${read} of ${total}`;
-  $("continue").textContent = read === total ? "Read Again" : "Read More";
+function labelContinue() {
+  const finished = session().shown.length === story().passages.length;
+  $("continue").textContent = finished ? "Read Again" : "Read More";
 }
 
 // Clicking a word looks it up. Clicking any highlighted form of it again takes
@@ -246,7 +258,7 @@ async function advance({ scroll = true } = {}) {
     save();
     const node = passageNode(shown.at(-1), shown.length - 1);
     $("passages").append(node);
-    showProgress();
+    labelContinue();
     showVocabulary();
     showPractice();
     if (scroll) {
@@ -272,7 +284,7 @@ async function openLanguage(id) {
   $("passages").replaceChildren(...session().shown.map(passageNode));
   showDefinition(null);
   if (!session().shown.length) return advance({ scroll: false });
-  showProgress();
+  labelContinue();
   showVocabulary();
   showPractice();
   await markWords();
