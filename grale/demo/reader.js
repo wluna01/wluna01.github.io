@@ -10,7 +10,7 @@ const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives",
 
 const stories = {};  // language -> its story
 const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck, pending } } }
-// A passage is { text, words, clicks, heard }.
+// A passage is { text, changes, words, clicks, heard }.
 const sessions = saved.sessions ??= {};
 const loading = new WeakMap(); // passage -> the request for its words
 let current = null;
@@ -173,8 +173,8 @@ function paragraphs(text, passageIndex) {
   });
 }
 
-// Shows the author's version of a passage in the side panel, in place of any
-// other. With no passage, closes the panel.
+// Shows the author's version of a passage in the side panel, and what was
+// changed, in place of any other. With no passage, closes the panel.
 function showOriginal(index) {
   compared = index;
   const isOpen = index !== null;
@@ -182,6 +182,9 @@ function showOriginal(index) {
   $("original-text").lang = story().language;
   $("original-text").replaceChildren(...(isOpen ? story().passages[index].original.split("\n\n") : [])
     .map(paragraph => element("p", { textContent: paragraph })));
+  const changes = (isOpen && session().shown[index].changes) || [];
+  $("changes").hidden = !changes.length;
+  $("changes-list").replaceChildren(...changes.map(note => element("li", { textContent: note })));
   $("original").scrollTop = 0;
   labelComparisons();
   // On a phone, the two panels share one small scrolling area.
@@ -364,6 +367,23 @@ async function wordsJustRead() {
   return Object.values(entries);
 }
 
+// The latest sentence in which the reader looked a word up.
+function sentenceOf({ lemma, word }) {
+  const passage = session().shown.findLast(({ clicks }) => clicks && Object.hasOwn(clicks, lemma));
+  const sentences = passage?.text.match(/[^.!?]+[.!?]*[”"»]?/g) ?? [];
+  return sentences.find(sentence => sentence.match(WORD)?.includes(word))?.trim();
+}
+
+// What a rewrite should take into account about the reader.
+function describeReader() {
+  return {
+    reviewWords: vocabulary.due(session()).map(card => card.lemma),
+    // The longest known words stand in for the reader's level.
+    knownWords: vocabulary.known(session()).map(card => card.lemma).sort((a, b) => b.length - a.length).slice(0, 10),
+    lookups: vocabulary.listed(session()).slice(0, 12).map(card => ({ word: card.word, lemma: card.lemma, sentence: sentenceOf(card) })),
+  };
+}
+
 async function advance({ scroll = true } = {}) {
   if (busy) return;
   busy = true;
@@ -378,17 +398,14 @@ async function advance({ scroll = true } = {}) {
     opened.clear();
     showDefinition(null);
     const index = shown.length % story().passages.length;
-    const reviewWords = vocabulary.due(session()).map(card => card.lemma);
-    // The longest known words stand in for the reader's level.
-    const knownWords = vocabulary.known(session()).map(card => card.lemma).sort((a, b) => b.length - a.length).slice(0, 10);
-    const { text, problem } = await nextPassage(story(), index, reviewWords, knownWords);
+    const { text, changes, problem } = await nextPassage(story(), index, describeReader());
     if (problem) $("message").textContent = `${problem} Here is a saved version instead.`;
     if (index === 0) {
       shown.length = 0;
       showOriginal(null);
       $("passages").replaceChildren();
     }
-    shown.push({ text });
+    shown.push({ text, changes });
     save();
     loadAllWords();
     const node = passageNode(shown.at(-1), shown.length - 1);

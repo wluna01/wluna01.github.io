@@ -15,7 +15,12 @@
       "original": "—Usted es amigo mío, y es un hombre bueno y trabajador. Por eso quiero que se vaya a vivir al monte, a hacer mucho ejercicio al aire libre para curarse. Y como usted tiene mucha puntería con la escopeta, cace bichos del monte para traerme los cueros, y yo le daré plata adelantada para que sus hermanitos puedan comer bien.",
       "rewrite": {
         "by": "Claude, written for this demo",
-        "text": "—Usted es mi amigo, y es un hombre bueno y trabajador. Vaya a vivir al monte. Allí puede hacer ejercicio al aire libre y curarse. Usted usa muy bien la escopeta. Cace animales del monte y tráigame los cueros. Yo le doy el dinero ahora, y así sus hermanos chicos pueden comer bien."
+        "text": "—Usted es mi amigo, y es un hombre bueno y trabajador. Vaya a vivir al monte. Allí puede hacer ejercicio al aire libre y curarse. Usted usa muy bien la escopeta. Cace animales del monte y tráigame los cueros. Yo le doy el dinero ahora, y así sus hermanos chicos pueden comer bien.",
+        "changes": [
+          "“Tiene mucha puntería con la escopeta” became “usa muy bien la escopeta”, which is more direct.",
+          "“Bichos” became “animales”, a more common word.",
+          "“Quiero que se vaya” became “Vaya”, a simple command."
+        ]
       },
       "glosses": {
         "como": ["como", "since, as"],
@@ -27,7 +32,12 @@
       "original": "El hombre enfermo aceptó, y se fue a vivir al monte, lejos, más lejos que Misiones todavía. Hacía allá mucho calor, y eso le hacía bien.\n\nVivía solo en el bosque, y él mismo se cocinaba. Comía pájaros y bichos del monte, que cazaba con la escopeta, y después comía frutas. Dormía bajo los árboles, y cuando hacía mal tiempo construía en cinco minutos una ramada con hojas de palmera, y allí pasaba sentado y fumando, muy contento en medio del bosque que bramaba con el viento y la lluvia.",
       "rewrite": {
         "by": "Claude, written for this demo",
-        "text": "El hombre enfermo dijo que sí y se fue a vivir al monte, muy lejos. Allá hacía mucho calor, y eso era bueno para él. Vivía solo en el bosque y cocinaba su comida. Cazaba pájaros y otros animales con la escopeta, y también comía frutas. Dormía bajo los árboles. Cuando hacía mal tiempo, hacía un techo con hojas de palmera. Allí se sentaba a fumar, muy contento, mientras el viento y la lluvia sonaban en el bosque."
+        "text": "El hombre enfermo dijo que sí y se fue a vivir al monte, muy lejos. Allá hacía mucho calor, y eso era bueno para él. Vivía solo en el bosque y cocinaba su comida. Cazaba pájaros y otros animales con la escopeta, y también comía frutas. Dormía bajo los árboles. Cuando hacía mal tiempo, hacía un techo con hojas de palmera. Allí se sentaba a fumar, muy contento, mientras el viento y la lluvia sonaban en el bosque.",
+        "changes": [
+          "“Aceptó” became “dijo que sí”, in everyday words.",
+          "“Una ramada” became “un techo”, a more common word.",
+          "“Bramaba”, the forest roaring in the storm, became “sonaban”."
+        ]
       },
       "glosses": {
         "solo": ["solo", "alone"],
@@ -39,7 +49,12 @@
       "original": "Había hecho un atado con los cueros de los animales, y lo llevaba al hombro. Había también agarrado vivas muchas víboras venenosas, y las llevaba dentro de un gran mate, porque allá hay mates tan grandes como una lata de kerosene.",
       "rewrite": {
         "by": "Claude, written for this demo",
-        "text": "El hombre guardaba los cueros de los animales y los llevaba al hombro. También llevaba muchas víboras vivas. Las víboras eran venenosas, y por eso las llevaba dentro de un mate muy grande. En el monte hay mates tan grandes como una lata."
+        "text": "El hombre guardaba los cueros de los animales y los llevaba al hombro. También llevaba muchas víboras vivas. Las víboras eran venenosas, y por eso las llevaba dentro de un mate muy grande. En el monte hay mates tan grandes como una lata.",
+        "changes": [
+          "“Había hecho un atado con los cueros” became “guardaba los cueros”, with a simpler past tense.",
+          "The sentence about the snakes was split in two.",
+          "“De kerosene” was left out."
+        ]
       },
       "glosses": {
         "había": ["haber", "had (había hecho = had made)"]
@@ -49,7 +64,12 @@
       "original": "El hombre tenía otra vez buen color, estaba fuerte y tenía apetito. Precisamente un día que tenía mucha hambre, porque hacía dos días que no cazaba nada, vio a la orilla de una gran laguna un tigre enorme que quería comer una tortuga, y la ponía parada de canto para meter dentro una pata y sacar la carne con las uñas. Al ver al hombre, el tigre lanzó un rugido espantoso y se lanzó de un salto sobre él. Pero el cazador, que tenía una gran puntería, le apuntó entre los dos ojos, y le rompió la cabeza. Después le sacó el cuero, tan grande que él solo podía servir de alfombra para un cuarto.",
       "rewrite": {
         "by": "Claude, written for this demo",
-        "text": "El hombre ya no estaba enfermo. Estaba fuerte otra vez. Un día tenía mucha hambre, porque hacía dos días que no cazaba nada. Cerca de una laguna vio un tigre enorme. El tigre quería comer una tortuga y trataba de sacar la carne con las uñas. Cuando vio al hombre, el tigre rugió y saltó sobre él. Pero el cazador tenía muy buena puntería y lo mató con la escopeta. Después le sacó el cuero. Era tan grande como una alfombra."
+        "text": "El hombre ya no estaba enfermo. Estaba fuerte otra vez. Un día tenía mucha hambre, porque hacía dos días que no cazaba nada. Cerca de una laguna vio un tigre enorme. El tigre quería comer una tortuga y trataba de sacar la carne con las uñas. Cuando vio al hombre, el tigre rugió y saltó sobre él. Pero el cazador tenía muy buena puntería y lo mató con la escopeta. Después le sacó el cuero. Era tan grande como una alfombra.",
+        "changes": [
+          "“Lanzó un rugido espantoso” became “rugió”, a single verb.",
+          "“A la orilla de una gran laguna” became “cerca de una laguna”.",
+          "How the tiger held the tortoise, “parada de canto”, was left out."
+        ]
       },
       "glosses": {
         "hacía": ["hacer", "with time, ago or for (hacía dos días que = for two days)"],
@@ -60,7 +80,12 @@
       "original": "—Ahora —se dijo el hombre—, voy a comer tortuga, que es una carne muy rica.\n\nPero cuando se acercó a la tortuga, vio que estaba ya herida, y tenía la cabeza casi separada del cuello, y la cabeza colgaba casi de dos o tres hilos de carne.",
       "rewrite": {
         "by": "Claude, written for this demo",
-        "text": "—Ahora voy a comer tortuga —dijo el hombre—. Su carne es muy rica.\n\nPero cuando se acercó, vio que la tortuga estaba herida. El tigre le había lastimado el cuello, y la cabeza casi se le caía."
+        "text": "—Ahora voy a comer tortuga —dijo el hombre—. Su carne es muy rica.\n\nPero cuando se acercó, vio que la tortuga estaba herida. El tigre le había lastimado el cuello, y la cabeza casi se le caía.",
+        "changes": [
+          "“Que es una carne muy rica” became its own sentence, “Su carne es muy rica”.",
+          "“Colgaba casi de dos o tres hilos de carne” became “casi se le caía”.",
+          "“El tigre le había lastimado el cuello” was added to explain the wound."
+        ]
       },
       "glosses": {
         "su": ["su", "its"],

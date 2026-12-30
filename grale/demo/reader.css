@@ -41,8 +41,11 @@ main.reader > * { max-width: none; margin-inline: 0; }
 .side { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); display: flex; flex-direction: column; gap: 1rem; }
 .dictionary, .original { overflow: auto; padding: 1.1rem 1.2rem; border: 3px double var(--line); }
 .dictionary { min-height: 0; }
-.original { flex-shrink: 0; max-height: 55%; font-size: 16px; line-height: 1.55; }
+.original { flex-shrink: 0; max-height: 65%; font-size: 16px; line-height: 1.55; }
 .original[hidden] { display: none; }
+#changes { margin-bottom: 1.2em; }
+#changes ul { margin: 0; padding-left: 1.1em; }
+#changes li + li { margin-top: .4em; }
 .original p { margin-block: 0 .7em; }
 .dictionary h2, .original h2 { font-size: 28px; margin: 0 0 .4em; }
 .dictionary h3 { font-size: 19px; margin-top: 1.4em; }

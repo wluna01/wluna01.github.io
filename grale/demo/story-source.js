@@ -58,15 +58,17 @@ export async function defineWords(story, index, text) {
 }
 
 // As in the original GRALE, a reader with no words due for review is taken to
-// be ready for the author's own text. Returns { text, problem }, where problem
-// says why a live rewrite had to be replaced with a saved one.
-export async function nextPassage(story, index, reviewWords, knownWords) {
+// be ready for the author's own text. Returns { text, changes, problem }:
+// changes are short notes on how the text was simplified, and problem says why
+// a live rewrite had to be replaced with a saved one.
+export async function nextPassage(story, index, reader) {
   const { original, rewrite } = story.passages[index];
-  if (!reviewWords.length) return { text: original };
-  if (!live) return { text: rewrite?.text ?? original };
+  if (!reader.reviewWords.length) return { text: original };
+  const sample = rewrite ? { text: rewrite.text, changes: rewrite.changes } : { text: original };
+  if (!live) return sample;
   try {
-    return await ask("/api/passage", { language: story.language, index, reviewWords, knownWords });
+    return await ask("/api/passage", { language: story.language, index, ...reader });
   } catch (error) {
-    return { text: rewrite?.text ?? original, problem: error.message };
+    return { ...sample, problem: error.message };
   }
 }

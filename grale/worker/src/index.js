@@ -2,7 +2,7 @@
 // these four addresses:
 //   GET  /api/status       { live, voice }: which keys are there?
 //   POST /api/definitions  { language, text }                             -> { words }
-//   POST /api/passage      { language, index, reviewWords, knownWords }   -> { text }
+//   POST /api/passage      { language, index, reviewWords, knownWords, lookups } -> { text, changes }
 //   POST /api/speech       { language, text }                             -> MP3 audio
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -13,6 +13,7 @@ import tortuga from "../../demo/stories/tortuga.json";
 
 const STORIES = { en: alice, es: tortuga };
 const MAX_TEXT = 3000;
+const MAX_SENTENCE = 300;
 const VOCABULARY = /^\p{L}[\p{L}'’ -]{0,39}$/u;
 
 class BadRequest extends Error {}
@@ -31,6 +32,17 @@ function passageText(text) {
 function vocabulary(list, limit) {
   if (!Array.isArray(list)) throw new BadRequest("Expected a list of words");
   return list.filter(word => typeof word === "string" && VOCABULARY.test(word)).slice(0, limit);
+}
+
+// Words the reader looked up: [{ word, lemma, sentence }].
+function lookupList(list, limit) {
+  if (!Array.isArray(list)) throw new BadRequest("Expected a list of lookups");
+  return list
+    .filter(entry => vocabulary([entry?.word, entry?.lemma], 2).length === 2)
+    .slice(0, limit)
+    .map(({ word, lemma, sentence }) => ({
+      word, lemma, sentence: typeof sentence === "string" ? sentence.replace(/[<>\s]+/g, " ").slice(0, MAX_SENTENCE) : "",
+    }));
 }
 
 const routes = {
@@ -52,12 +64,14 @@ const routes = {
   },
 
   "POST /api/passage": async (request, env) => {
-    const { language, index, reviewWords, knownWords } = await request.json();
+    const { language, index, reviewWords, knownWords, lookups = [] } = await request.json();
     const story = findStory(language);
     if (!Number.isInteger(index) || !story.passages[index]) throw new BadRequest("Unknown passage");
-    return {
-      text: await rewritePassage(client(env), story, index, vocabulary(reviewWords, 3), vocabulary(knownWords, 10)),
-    };
+    return rewritePassage(client(env), story, index, {
+      reviewWords: vocabulary(reviewWords, 3),
+      knownWords: vocabulary(knownWords, 10),
+      lookups: lookupList(lookups, 12),
+    });
   },
 };
 
