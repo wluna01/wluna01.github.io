@@ -1,6 +1,6 @@
 // Keeps the reader's place and flashcards in this browser.
 
-const KEY = "grale-demo-1";
+const KEY = "grale-demo-2";
 
 export function load() {
   try {

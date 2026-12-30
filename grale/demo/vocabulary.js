@@ -1,43 +1,73 @@
-// What the reader seems to know, kept as flashcards. The rules follow the
-// original GRALE: a looked-up word starts from zero, a word read without a
-// lookup is taken as known, and each success pushes the next review further out.
+// What the reader seems to know. The rules follow the original GRALE: a
+// looked-up word starts over, a word read without a lookup is taken as known,
+// and each success pushes the next review further out.
+//
+// Clicks are held in `pending` while a passage is being read. The deck itself
+// changes only in finishPassage(), once per passage.
+//
+// Vocabulary: {
+//   deck: { lemma: { lemma, word, meaning, partOfSpeech, reviews, due, added } },
+//   pending: { lemma: { lemma, word, meaning, partOfSpeech, final } },
+// }
 
 const MINUTE = 60_000;
 const KNOWN = 10; // successful reviews at which a word counts as known
 
 const newestFirst = (a, b) => b.added - a.added;
+const has = (object, lemma) => Object.hasOwn(object, lemma);
 
-// Deck: { lemma: { lemma, word, meaning, partOfSpeech, reviews, due, added } }
-export const learning = deck => Object.values(deck).filter(c => c.reviews < KNOWN).sort(newestFirst);
-export const known = deck => Object.values(deck).filter(c => c.reviews >= KNOWN).sort(newestFirst);
-export const due = (deck, now = Date.now()) => learning(deck).filter(c => c.due <= now).sort((a, b) => a.due - b.due);
-export const isLearning = (deck, lemma) => Object.hasOwn(deck, lemma) && deck[lemma].reviews < KNOWN;
+export const isLearning = ({ deck }, lemma) => has(deck, lemma) && deck[lemma].reviews < KNOWN;
+export const isListed = (vocabulary, lemma) => has(vocabulary.pending, lemma) || isLearning(vocabulary, lemma);
 
-export function lookUp(deck, { word, lemma, meaning, partOfSpeech }, now = Date.now()) {
-  deck[lemma] = { lemma, word, meaning, partOfSpeech, reviews: 0, due: now + MINUTE, added: now };
+// Words the reader looked up, newest first.
+export function listed(vocabulary) {
+  const { deck, pending } = vocabulary;
+  return [
+    ...Object.values(pending).filter(entry => !isLearning(vocabulary, entry.lemma)).reverse(),
+    ...Object.values(deck).filter(card => isLearning(vocabulary, card.lemma)).sort(newestFirst),
+  ];
 }
 
-// The reader needed to see the meaning again, so the word starts over.
-export function reveal(deck, lemma, now = Date.now()) {
-  Object.assign(deck[lemma], { reviews: 0, due: now + MINUTE });
+export function known({ deck, pending }) {
+  return Object.values(deck).filter(card => card.reviews >= KNOWN && !has(pending, card.lemma));
 }
 
-export function forget(deck, lemma) {
-  delete deck[lemma];
+export function due(vocabulary, now = Date.now()) {
+  return listed(vocabulary).filter(card => card.due <= now).sort((a, b) => a.due - b.due);
 }
 
-// The reader moved on from a passage holding these words. A word just looked
-// up becomes due at once, so the next passage can bring it back.
-export function finishPassage(deck, entries, now = Date.now()) {
-  for (const { word, lemma, meaning, partOfSpeech } of entries) {
-    if (isLearning(deck, lemma)) {
-      const card = deck[lemma];
+// Holds a lookup until the passage is finished. A click in the newest passage
+// can be undone. Asking for a meaning anywhere else can't.
+export function hold(vocabulary, entry, canUndo) {
+  const { pending } = vocabulary;
+  const isNew = !has(pending, entry.lemma);
+  if (isNew) pending[entry.lemma] = { ...entry, final: false };
+  if (!canUndo && (isNew || isLearning(vocabulary, entry.lemma))) pending[entry.lemma].final = true;
+}
+
+export function undo({ pending }, lemma) {
+  if (has(pending, lemma) && !pending[lemma].final) delete pending[lemma];
+}
+
+// The reader moved on from a passage holding these words. Looked-up words are
+// due at once, so the next passage can bring them back.
+export function finishPassage(vocabulary, wordsRead, now = Date.now()) {
+  const { deck, pending } = vocabulary;
+  Object.values(pending).forEach(({ final, ...entry }, i) => {
+    const added = isLearning(vocabulary, entry.lemma) ? deck[entry.lemma].added : now + i;
+    deck[entry.lemma] = { ...entry, reviews: 1, due: now, added };
+  });
+  for (const entry of wordsRead) {
+    if (has(pending, entry.lemma)) continue;
+    if (isLearning(vocabulary, entry.lemma)) {
+      const card = deck[entry.lemma];
       card.due = now + card.reviews ** 3 * MINUTE;
       card.reviews++;
-    } else if (!Object.hasOwn(deck, lemma) && isVocabulary(lemma)) {
-      deck[lemma] = { lemma, word, meaning, partOfSpeech, reviews: KNOWN, due: null, added: now };
+    } else if (!has(deck, entry.lemma) && isVocabulary(entry.lemma)) {
+      deck[entry.lemma] = { ...entry, reviews: KNOWN, due: null, added: now };
     }
   }
+  vocabulary.pending = {};
 }
 
 // Short words are mostly grammar, and capitalized ones are names.

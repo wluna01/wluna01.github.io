@@ -10,7 +10,7 @@ const SPEEDS = [0.75, 1, 1.25];
 const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
 const stories = {};  // language -> its story
-const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck } } }
+const saved = storage.load(); // { language, sessions: { language: { shown: [passage], deck, pending } } }
 const sessions = saved.sessions ??= {};
 let current = null;
 let audio = false;   // whether passages are read aloud as they appear
@@ -171,12 +171,12 @@ function passageNode(passage, index) {
 
 // Mark every form of a looked-up word, so "peep" lights up after "peeped".
 async function markWords() {
-  const { deck, shown } = session();
+  const { shown } = session();
   const [shownStory, sections] = [story(), [...$("passages").children]];
   for (const [index, section] of sections.entries()) {
     for (const node of section.querySelectorAll(".word")) {
       const entry = await define(shownStory, index, node.textContent);
-      const marked = Boolean(entry) && vocabulary.isLearning(deck, entry.lemma);
+      const marked = Boolean(entry) && vocabulary.isListed(session(), entry.lemma);
       node.setAttribute("aria-pressed", marked);
       node.classList.toggle("again", marked && shown[index]?.clicks?.[entry.lemma] === "again");
     }
@@ -202,12 +202,6 @@ function showDefinition(entry) {
     hearButton(entry.word));
 }
 
-// Cards saved before parts of speech were added get theirs from the story.
-function partOfSpeech(card) {
-  const part = card.partOfSpeech ?? story().partsOfSpeech[card.lemma];
-  return Object.hasOwn(PARTS_OF_SPEECH, part ?? "") ? part : "other";
-}
-
 // The meaning stays folded so the reader tries to recall it first. Unfolding
 // it counts as looking the word up again.
 function lookedUpItem(card) {
@@ -223,7 +217,8 @@ function lookedUpItem(card) {
     const open = !opened.delete(card.lemma);
     if (open) {
       opened.add(card.lemma);
-      vocabulary.reveal(session().deck, card.lemma);
+      const { lemma, word, meaning, partOfSpeech } = card;
+      vocabulary.hold(session(), { lemma, word, meaning, partOfSpeech }, false);
       save();
     }
     show(open);
@@ -232,15 +227,14 @@ function lookedUpItem(card) {
 }
 
 function showVocabulary() {
-  const { deck } = session();
   const { language } = story();
-  const learning = vocabulary.learning(deck);
-  const known = vocabulary.known(deck);
-  $("looked-up").replaceChildren(...learning.map(lookedUpItem));
-  if (!learning.length) $("looked-up").append(element("li", { className: "note", textContent: "None yet." }));
+  const listed = vocabulary.listed(session());
+  const known = vocabulary.known(session());
+  $("looked-up").replaceChildren(...listed.map(lookedUpItem));
+  if (!listed.length) $("looked-up").append(element("li", { className: "note", textContent: "None yet." }));
   $("known-count").textContent = `Words you seem to know (${known.length})`;
   $("known").replaceChildren(...Object.entries(PARTS_OF_SPEECH).flatMap(([part, heading]) => {
-    const words = known.filter(card => partOfSpeech(card) === part).map(card => card.lemma);
+    const words = known.filter(card => (card.partOfSpeech ?? "other") === part).map(card => card.lemma);
     if (!words.length) return [];
     words.sort((a, b) => a.localeCompare(b, language));
     return [
@@ -255,29 +249,28 @@ function labelContinue() {
   $("continue").textContent = finished ? "Read Again" : "Read More";
 }
 
-// The first click on a word in a passage looks it up. If it was already on the
-// list from another passage, the reader forgot it, so it starts over and turns
-// darker. A second click in the same passage takes the word off the list.
+// Clicking a word shows its meaning and holds it as a lookup. If it was already
+// on the list, the reader forgot it, so it turns darker in this passage. In the
+// newest passage, a second click takes the first one back.
 async function lookUp(word, passageIndex) {
   const id = current;
   const found = await define(story(), passageIndex, word);
   if (id !== current) return;
-  const { deck, shown } = session();
   if (!found) {
     showDefinition({ word, lemma: word, meaning: "No saved definition for this word." });
     return;
   }
+  const { shown } = session();
   const entry = { word, ...found };
-  const isLearning = vocabulary.isLearning(deck, entry.lemma);
+  const isNewest = passageIndex === shown.length - 1;
   const clicks = shown[passageIndex].clicks ??= {};
-  if (isLearning && Object.hasOwn(clicks, entry.lemma)) {
-    vocabulary.forget(deck, entry.lemma);
-    opened.delete(entry.lemma);
-    for (const passage of shown) delete passage.clicks?.[entry.lemma];
+  if (isNewest && Object.hasOwn(clicks, entry.lemma)) {
+    delete clicks[entry.lemma];
+    vocabulary.undo(session(), entry.lemma);
     showDefinition(null);
   } else {
-    vocabulary.lookUp(deck, entry);
-    clicks[entry.lemma] = isLearning ? "again" : "new";
+    clicks[entry.lemma] = vocabulary.isLearning(session(), entry.lemma) ? "again" : "new";
+    vocabulary.hold(session(), entry, isNewest);
     showDefinition(entry);
   }
   save();
@@ -302,15 +295,15 @@ async function advance({ scroll = true } = {}) {
   $("language").disabled = true;
   endAudio();
   try {
-    const { shown, deck } = session();
-    vocabulary.finishPassage(deck, await wordsJustRead());
+    const { shown } = session();
+    vocabulary.finishPassage(session(), await wordsJustRead());
     opened.clear();
     showDefinition(null);
     if (shown.length === story().passages.length) {
       shown.length = 0;
       $("passages").replaceChildren();
     }
-    const reviewWords = vocabulary.due(deck).map(card => card.lemma);
+    const reviewWords = vocabulary.due(session()).map(card => card.lemma);
     shown.push(await nextPassage(story(), shown.length, reviewWords));
     save();
     const node = passageNode(shown.at(-1), shown.length - 1);
@@ -335,7 +328,7 @@ async function openLanguage(id) {
   $("message").textContent = "";
   current = saved.language = id;
   opened.clear();
-  sessions[id] ??= { shown: [], deck: {} };
+  sessions[id] ??= { shown: [], deck: {}, pending: {} };
   save();
   $("title").textContent = story().title;
   $("title").lang = story().language;
