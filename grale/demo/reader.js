@@ -6,7 +6,7 @@ import * as vocabulary from "./vocabulary.js";
 const $ = id => document.getElementById(id);
 const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
 
-const SPEEDS = [1, 0.75, 1.25];
+const SPEEDS = [0.75, 1, 1.25];
 const PARTS_OF_SPEECH = { noun: "Nouns", verb: "Verbs", adjective: "Adjectives", adverb: "Adverbs", other: "Other" };
 
 const stories = {};  // language -> its story
@@ -17,7 +17,6 @@ let audio = false;   // whether passages are read aloud as they appear
 let playing = null;  // { button, passage }: a button's sound, or a passage's first read-through
 let paused = null;   // { passage, from }: a read-through that a button interrupted
 let busy = false;
-let speed = SPEEDS[0];
 
 const story = () => stories[current];
 const session = () => sessions[current];
@@ -126,15 +125,14 @@ function setAudio(on) {
   audio = on;
   if (on && !readPassage(session().shown.at(-1))) audio = false;
   $("audio").setAttribute("aria-checked", audio);
+  $("speed").hidden = !audio;
   showReplays();
 }
 
-function useSpeed(value) {
-  speed = value;
-  setRate(speed);
-  const label = `${speed === 1 ? "1.0" : speed}x`;
-  $("speed").textContent = label;
-  $("speed").ariaLabel = `Voice speed ${label}`;
+function speedOption(speed) {
+  const input = element("input", { type: "radio", name: "speed", value: speed, checked: speed === 1 });
+  input.addEventListener("change", () => setRate(speed));
+  return element("label", {}, input, element("span", { textContent: `${speed === 1 ? "1.0" : speed}x` }));
 }
 
 function wordNode(word, passageIndex) {
@@ -333,8 +331,7 @@ try {
   $("language").addEventListener("change", () => openLanguage($("language").value));
   $("audio-controls").hidden = !canSpeak;
   $("audio").addEventListener("click", () => setAudio(!audio));
-  $("speed").addEventListener("click", () => useSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
-  useSpeed(speed);
+  $("speed").append(...SPEEDS.map(speedOption));
   $("continue").addEventListener("click", () => advance());
   window.addEventListener("pagehide", stop);
   $("reset").addEventListener("click", reset);

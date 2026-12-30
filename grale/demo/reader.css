@@ -12,7 +12,14 @@ main.reader > * { max-width: none; margin-inline: 0; }
 .reader button:hover { box-shadow: none; border-color: var(--pine); }
 .reader button:disabled { opacity: .5; cursor: default; }
 #continue { background: var(--rust); border-color: var(--rust); color: var(--paper); }
-#speed { background: #fff; color: var(--rust); }
+#audio-controls { min-height: 2.7em; }
+#speed { display: flex; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: #fff; overflow: hidden; }
+#speed label { position: relative; cursor: pointer; }
+#speed label + label { border-left: 1px solid var(--line); }
+#speed input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#speed span { display: block; padding: .3em .8em; }
+#speed input:checked + span { background: var(--rust); color: var(--paper); }
+#speed input:focus-visible + span { outline: 2px dashed currentColor; outline-offset: -4px; }
 #audio { display: inline-flex; align-items: center; gap: .55em; padding: .45em 0; border: 0; }
 #audio::before { content: ""; width: 2.6em; height: 1.4em; border-radius: 1em; border: 1px solid var(--rust); background: radial-gradient(circle at .68em 50%, var(--rust) .42em, transparent .47em) #fff; }
 #audio[aria-checked=true]::before { background: radial-gradient(circle at calc(100% - .68em) 50%, #fff .42em, transparent .47em) var(--rust); }
