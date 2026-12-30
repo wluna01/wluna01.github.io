@@ -20,12 +20,6 @@
       <section class="story" aria-labelledby="title">
         <div class="controls">
           <label>Language <select id="language"></select></label>
-          <label>Voice speed
-            <select id="speed">
-              <option value="1">Normal</option>
-              <option value="0.7">Slower</option>
-            </select>
-          </label>
         </div>
         <h1 id="title"></h1>
         <p class="note" id="byline"></p>
@@ -33,6 +27,8 @@
         <div id="passages"></div>
         <div class="controls">
           <button id="continue" type="button">Read More</button>
+          <button id="listen" type="button" data-label="Listen">Listen</button>
+          <button id="speed" type="button"></button>
           <span class="note" id="progress"></span>
         </div>
       </section>

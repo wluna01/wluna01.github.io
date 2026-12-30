@@ -1,14 +1,17 @@
 import { LANGUAGES, loadStory, define, nextPassage } from "./samples.js";
-import { canSpeak, speak, stop } from "./speech.js";
+import { canSpeak, setRate, speak, stop } from "./speech.js";
 
 const $ = id => document.getElementById(id);
 const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
 
+const SPEEDS = [1, 0.75, 1.25];
+
 const stories = {};  // language -> its story
 const sessions = {}; // language -> { shown: [passage], lookedUp: [word] }
 let current = null;
-let playing = null;  // the read-aloud button in use
+let playing = null;  // the Listen or "Hear it" button in use
 let busy = false;
+let speed = SPEEDS[0];
 
 const story = () => stories[current];
 const session = () => sessions[current];
@@ -31,7 +34,7 @@ function readAloud(button, text) {
   $("message").textContent = "";
   if (wasPlaying) return;
   const { language } = story();
-  const started = speak(text, language, Number($("speed").value), stopReading);
+  const started = speak(text, language, stopReading);
   if (!started) {
     $("message").textContent = `This browser has no ${LANGUAGES[language].englishName} voice installed, so it can’t read this aloud.`;
     return;
@@ -40,11 +43,19 @@ function readAloud(button, text) {
   button.textContent = "Stop";
 }
 
-function readButton(label, text) {
-  const button = element("button", { type: "button", textContent: label, hidden: !canSpeak });
-  button.dataset.label = label;
-  button.addEventListener("click", () => readAloud(button, text));
+function hearButton(word) {
+  const button = element("button", { type: "button", textContent: "Hear it", hidden: !canSpeak });
+  button.dataset.label = "Hear it";
+  button.addEventListener("click", () => readAloud(button, word));
   return button;
+}
+
+function useSpeed(value) {
+  speed = value;
+  setRate(speed);
+  const label = `${speed === 1 ? "1.0" : speed}x`;
+  $("speed").textContent = label;
+  $("speed").ariaLabel = `Voice speed ${label}`;
 }
 
 function wordNode(word, passageIndex) {
@@ -76,8 +87,7 @@ function paragraphs(text, passageIndex) {
 function passageNode(passage, index) {
   const text = element("div", { className: "text", lang: story().language }, ...paragraphs(passage.text, index));
   return element("section", { className: "passage", tabIndex: -1, ariaLabel: `Passage ${index + 1}` },
-    text,
-    readButton("Read aloud", passage.text));
+    text);
 }
 
 // Mark every form of a looked-up word, so "peep" lights up after "peeped".
@@ -104,7 +114,7 @@ function showDefinition(entry) {
       element("p", { className: "note" }, "from ", element("i", { lang: language, textContent: entry.lemma })),
     ]),
     element("p", { lang: glossLanguage, textContent: entry.meaning }),
-    readButton("Hear it", entry.word));
+    hearButton(entry.word));
 }
 
 function showLookedUp() {
@@ -129,7 +139,7 @@ async function lookUp(word, passageIndex) {
   const id = current;
   const found = await define(story(), passageIndex, word);
   if (id !== current) return;
-  if (playing && !playing.closest(".passage")) stopReading();
+  if (playing && playing !== $("listen")) stopReading();
   const { lookedUp } = session();
   const listed = lookedUp.findIndex(w => w.lemma === found?.lemma);
   if (listed !== -1) {
@@ -194,7 +204,10 @@ try {
   $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
     element("option", { value: id, lang: id, textContent: name })));
   $("language").addEventListener("change", () => openLanguage($("language").value));
-  $("speed").addEventListener("change", stopReading);
+  $("listen").hidden = $("speed").hidden = !canSpeak;
+  $("listen").addEventListener("click", () => readAloud($("listen"), session().shown.at(-1).text));
+  $("speed").addEventListener("click", () => useSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
+  useSpeed(speed);
   $("continue").addEventListener("click", advance);
   window.addEventListener("pagehide", stop);
   await openLanguage($("language").value);
