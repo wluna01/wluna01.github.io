@@ -1,0 +1,33 @@
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  padding-block: 2rem;
+}
+main.reader > * { max-width: none; margin-inline: 0; }
+.reader h1 { font-size: clamp(32px, 4.5vw, 50px); margin-top: .5em; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1.6em; }
+.reader button { padding: .45em .9em; border: 1px solid var(--line); border-radius: 3px; }
+.reader button:hover { box-shadow: none; border-color: var(--pine); }
+.reader button:disabled { opacity: .5; cursor: default; }
+#continue { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+.hint { font-style: italic; }
+.passage { padding-block: 1.2rem; border-top: 1px solid var(--line); outline: none; }
+.passage .text { font-size: 1.12em; line-height: 1.7; }
+.passage .note { margin-top: 0; }
+.word { cursor: pointer; border-radius: 2px; }
+.word:hover { background: #f0dfbb; }
+.looked-up { background: #f8df91; }
+.dictionary { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 1.1rem 1.2rem; border: 3px double var(--line); }
+.dictionary h2 { font-size: 28px; margin: 0 0 .4em; }
+.dictionary h3 { font-size: 19px; margin-top: 1.4em; }
+.headword { font: 26px/1.2 var(--title); color: var(--rust); margin-bottom: .1em; }
+.dictionary p { margin-block: .35em; }
+.dictionary ul { list-style: none; margin: 0; padding: 0; font-size: 16px; }
+.dictionary li { padding-block: .35em; }
+#message:empty { display: none; }
+@media (max-width: 800px) {
+  .reader { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .dictionary { bottom: 0; top: auto; max-height: 34vh; background: var(--paper); }
+}

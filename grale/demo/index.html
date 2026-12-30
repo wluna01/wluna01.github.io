@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>GRALE reader demo — Will Luna</title>
+    <link rel="icon" href="../../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../../portfolio.css">
+    <link rel="stylesheet" href="../../story.css">
+    <link rel="stylesheet" href="reader.css">
+    <script type="module" src="reader.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a class="mark" href="../../"><img src="../../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../">Research paper</a>
+    </nav>
+    <main class="reader">
+      <section class="story" aria-labelledby="title">
+        <div class="controls">
+          <label>Story <select id="story"></select></label>
+          <label>Voice speed
+            <select id="speed">
+              <option value="1">Normal</option>
+              <option value="0.7">Slower</option>
+            </select>
+          </label>
+        </div>
+        <h1 id="title"></h1>
+        <p class="note" id="byline"></p>
+        <p class="hint">Click any word you don’t know, then press Continue. If you looked something up, the next passage comes back in simpler language.</p>
+        <div id="passages"></div>
+        <div class="controls">
+          <button id="continue" type="button">Continue</button>
+          <button id="restart" type="button">Start over</button>
+          <span class="note" id="progress"></span>
+        </div>
+      </section>
+      <aside class="dictionary" aria-labelledby="dictionary-title">
+        <h2 id="dictionary-title">Dictionary</h2>
+        <div id="definition" aria-live="polite"></div>
+        <h3>Words you looked up</h3>
+        <ul id="looked-up"></ul>
+      </aside>
+    </main>
+    <p class="note" id="message" role="status"></p>
+    <footer>
+      <p class="note">Demo in progress. Definitions and simplified passages are saved samples, not live model output, and nothing is remembered after a refresh.</p>
+    </footer>
+  </body>
+</html>
