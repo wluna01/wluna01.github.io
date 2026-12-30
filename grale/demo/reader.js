@@ -171,12 +171,14 @@ function passageNode(passage, index) {
 
 // Mark every form of a looked-up word, so "peep" lights up after "peeped".
 async function markWords() {
-  const { deck } = session();
+  const { deck, shown } = session();
   const [shownStory, sections] = [story(), [...$("passages").children]];
   for (const [index, section] of sections.entries()) {
     for (const node of section.querySelectorAll(".word")) {
       const entry = await define(shownStory, index, node.textContent);
-      node.setAttribute("aria-pressed", Boolean(entry) && vocabulary.isLearning(deck, entry.lemma));
+      const marked = Boolean(entry) && vocabulary.isLearning(deck, entry.lemma);
+      node.setAttribute("aria-pressed", marked);
+      node.classList.toggle("again", marked && shown[index]?.clicks?.[entry.lemma] === "again");
     }
   }
 }
@@ -253,24 +255,29 @@ function labelContinue() {
   $("continue").textContent = finished ? "Read Again" : "Read More";
 }
 
-// Clicking a word looks it up. Clicking any highlighted form of it again takes
-// it off the list, so later passages no longer treat it as unknown.
+// The first click on a word in a passage looks it up. If it was already on the
+// list from another passage, the reader forgot it, so it starts over and turns
+// darker. A second click in the same passage takes the word off the list.
 async function lookUp(word, passageIndex) {
   const id = current;
   const found = await define(story(), passageIndex, word);
   if (id !== current) return;
-  const { deck } = session();
+  const { deck, shown } = session();
   if (!found) {
     showDefinition({ word, lemma: word, meaning: "No saved definition for this word." });
     return;
   }
   const entry = { word, ...found };
-  if (vocabulary.isLearning(deck, entry.lemma)) {
+  const isLearning = vocabulary.isLearning(deck, entry.lemma);
+  const clicks = shown[passageIndex].clicks ??= {};
+  if (isLearning && Object.hasOwn(clicks, entry.lemma)) {
     vocabulary.forget(deck, entry.lemma);
     opened.delete(entry.lemma);
+    for (const passage of shown) delete passage.clicks?.[entry.lemma];
     showDefinition(null);
   } else {
     vocabulary.lookUp(deck, entry);
+    clicks[entry.lemma] = isLearning ? "again" : "new";
     showDefinition(entry);
   }
   save();
