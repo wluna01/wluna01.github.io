@@ -1,12 +1,11 @@
-import { STORIES, loadStory, define, nextPassage } from "./samples.js";
+import { LANGUAGES, loadStory, define, nextPassage } from "./samples.js";
 import { canSpeak, speak, stop } from "./speech.js";
 
 const $ = id => document.getElementById(id);
 const WORD = /\p{L}+(?:['’-]\p{L}+)*/gu;
-const LANGUAGES = { en: "English", es: "Spanish" };
 
-const stories = {};  // story id -> its saved content
-const sessions = {}; // story id -> { shown: [passage], lookedUp: [word] }
+const stories = {};  // language -> its story
+const sessions = {}; // language -> { shown: [passage], lookedUp: [word] }
 let current = null;
 let playing = null;  // the read-aloud button in use
 let busy = false;
@@ -34,7 +33,7 @@ function readAloud(button, text) {
   const { language } = story();
   const started = speak(text, language, Number($("speed").value), stopReading);
   if (!started) {
-    $("message").textContent = `This browser has no ${LANGUAGES[language]} voice installed, so it can’t read this aloud.`;
+    $("message").textContent = `This browser has no ${LANGUAGES[language].englishName} voice installed, so it can’t read this aloud.`;
     return;
   }
   playing = button;
@@ -76,11 +75,7 @@ function paragraphs(text, passageIndex) {
 
 function passageNode(passage, index) {
   const text = element("div", { className: "text", lang: story().language }, ...paragraphs(passage.text, index));
-  const label = passage.simplifiedBy
-    ? `Simplified · saved sample by ${passage.simplifiedBy}`
-    : "Author’s original text";
-  return element("section", { className: "passage", tabIndex: -1 },
-    element("p", { className: "note", textContent: `Passage ${index + 1} · ${label}` }),
+  return element("section", { className: "passage", tabIndex: -1, ariaLabel: `Passage ${index + 1}` },
     text,
     readButton("Read aloud", passage.text));
 }
@@ -92,7 +87,7 @@ async function markWords() {
   for (const [index, section] of sections.entries()) {
     for (const node of section.querySelectorAll(".word")) {
       const entry = await define(shownStory, index, node.textContent);
-      node.classList.toggle("looked-up", Boolean(entry) && lemmas.has(entry.lemma));
+      node.setAttribute("aria-pressed", Boolean(entry) && lemmas.has(entry.lemma));
     }
   }
 }
@@ -128,16 +123,26 @@ function showProgress() {
   $("continue").disabled = read === total;
 }
 
+// Clicking a word looks it up. Clicking any highlighted form of it again takes
+// it off the list, so later passages no longer treat it as unknown.
 async function lookUp(word, passageIndex) {
   const id = current;
   const found = await define(story(), passageIndex, word);
   if (id !== current) return;
   if (playing && !playing.closest(".passage")) stopReading();
+  const { lookedUp } = session();
+  const listed = lookedUp.findIndex(w => w.lemma === found?.lemma);
+  if (listed !== -1) {
+    lookedUp.splice(listed, 1);
+    showDefinition(null);
+    showLookedUp();
+    await markWords();
+    return;
+  }
   const entry = found ? { word, ...found } : { word, lemma: word, meaning: "No saved definition for this word." };
   showDefinition(entry);
   if (!found) return;
-  const { lookedUp } = session();
-  if (!lookedUp.some(w => w.lemma === entry.lemma)) lookedUp.unshift(entry);
+  lookedUp.unshift(entry);
   showLookedUp();
   await markWords();
 }
@@ -165,14 +170,14 @@ async function advance() {
   }
 }
 
-async function openStory(id) {
+async function openLanguage(id) {
   stopReading();
   $("message").textContent = "";
   current = id;
   sessions[id] ??= { shown: [], lookedUp: [] };
   $("title").textContent = story().title;
   $("title").lang = story().language;
-  $("byline").textContent = `${story().author} · ${story().note}`;
+  $("byline").textContent = story().author;
   $("passages").replaceChildren(...session().shown.map(passageNode));
   showDefinition(null);
   showLookedUp();
@@ -185,17 +190,18 @@ async function openStory(id) {
 }
 
 try {
-  await Promise.all(STORIES.map(async id => { stories[id] = await loadStory(id); }));
-  $("story").append(...STORIES.map(id => new Option(`${stories[id].title} (${LANGUAGES[stories[id].language]})`, id)));
-  $("story").addEventListener("change", () => openStory($("story").value));
+  await Promise.all(Object.keys(LANGUAGES).map(async id => { stories[id] = await loadStory(id); }));
+  $("language").append(...Object.entries(LANGUAGES).map(([id, { name }]) =>
+    element("option", { value: id, lang: id, textContent: name })));
+  $("language").addEventListener("change", () => openLanguage($("language").value));
   $("speed").addEventListener("change", stopReading);
   $("continue").addEventListener("click", advance);
   $("restart").addEventListener("click", () => {
     delete sessions[current];
-    openStory(current);
+    openLanguage(current);
   });
   window.addEventListener("pagehide", stop);
-  await openStory($("story").value);
+  await openLanguage($("language").value);
 } catch (error) {
   console.error(error);
   $("message").textContent = "The stories didn’t load. Try refreshing the page.";

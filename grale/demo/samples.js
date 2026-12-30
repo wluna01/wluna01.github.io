@@ -2,11 +2,16 @@
 // Today it reads saved samples. A live model can replace define() and
 // nextPassage() without changes to the page.
 
-export const STORIES = ["alice", "tortuga"];
+// One story per language.
+export const LANGUAGES = {
+  en: { name: "English", englishName: "English", story: "alice" },
+  es: { name: "Español", englishName: "Spanish", story: "tortuga" },
+};
 
-export async function loadStory(id) {
-  const response = await fetch(`stories/${id}.json`);
-  if (!response.ok) throw new Error(`Could not load the story "${id}"`);
+export async function loadStory(language) {
+  const { story } = LANGUAGES[language];
+  const response = await fetch(`stories/${story}.json`);
+  if (!response.ok) throw new Error(`Could not load the story "${story}"`);
   return response.json();
 }
 
@@ -22,7 +27,5 @@ export async function define(story, passageIndex, word) {
 // to be ready for the author's own text.
 export async function nextPassage(story, index, lookedUp) {
   const { original, rewrite } = story.passages[index];
-  return rewrite && lookedUp.length
-    ? { text: rewrite.text, simplifiedBy: rewrite.by }
-    : { text: original, simplifiedBy: null };
+  return { text: rewrite && lookedUp.length ? rewrite.text : original };
 }

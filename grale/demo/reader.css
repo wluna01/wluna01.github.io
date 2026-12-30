@@ -13,12 +13,14 @@ main.reader > * { max-width: none; margin-inline: 0; }
 .reader button:disabled { opacity: .5; cursor: default; }
 #continue { background: var(--rust); border-color: var(--rust); color: var(--paper); }
 .hint { font-style: italic; }
-.passage { padding-block: 1.2rem; border-top: 1px solid var(--line); outline: none; }
+#passages { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding-inline: clamp(1rem, 3vw, 2rem); margin-block: 1.4rem; }
+.passage { padding-block: 1.4rem; outline: none; }
+.passage + .passage { border-top: 1px solid var(--line); }
 .passage .text { font-size: 1.12em; line-height: 1.7; }
-.passage .note { margin-top: 0; }
+.passage .text p:first-child { margin-top: 0; }
 .word { cursor: pointer; border-radius: 2px; }
 .word:hover { background: #f0dfbb; }
-.looked-up { background: #f8df91; }
+.word[aria-pressed=true] { background: #f8df91; }
 .dictionary { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; padding: 1.1rem 1.2rem; border: 3px double var(--line); }
 .dictionary h2 { font-size: 28px; margin: 0 0 .4em; }
 .dictionary h3 { font-size: 19px; margin-top: 1.4em; }
