@@ -38,15 +38,16 @@ Put a rule in one of these files, not in a page. If a fix is needed on one artic
 
 ## Every page
 
-- An article based on a paper ends with a link to the PDF that says "See the original paper".
+- An article based on a paper links to the PDF once, just before the references, with "See the original paper".
 - Include the Cloudflare analytics script before `</body>`. Copy it from the template.
 - Check the page at about 1100px and 390px wide. Nothing should scroll sideways except tables and code.
 
 ## Homepage cards
 
-- A card has a short category label ("NLP", "Webinar"), a title, one sentence, and its links in `.card-links`.
+- A card has a short category label ("NLP", "Webinar"), a title, one sentence, and one or two links in `.card-links`.
 - Put the more compelling link first. The title (`.card-title`) goes to the same place, on every card.
-- Links are lowercase and start with a verb: "read the article", "see the original paper", "see the demo", "watch the webinar".
+- Links are lowercase and start with a verb: "read the paper", "see the demo", "watch the webinar".
+- "read the paper" opens the article page. Link the PDF only from the article, not from the card.
 - A page can stay live without a card. Don't add or remove cards unless asked.
 
 ## Files that stay off the site
