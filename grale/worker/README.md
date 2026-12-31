@@ -37,7 +37,7 @@ kept in `.wrangler/`, so replaying a passage isn't paid for twice.
 
 ## Limits
 
-Set in `wrangler.jsonc`: $5 a day for everyone together, $2 a day for one
+Set in `wrangler.jsonc`: $1 a day for everyone together, $0.50 a day for one
 internet address, and 120 requests a minute for one internet address. Days
 follow UTC. When a limit is reached, readers get the saved passages and
 definitions and their browser's voice.

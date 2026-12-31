@@ -147,7 +147,12 @@ text: the rewritten passage.
 changes: up to three of the changes that matter most to this reader, comparing your finished text with <passage>.
 - before: the exact words from <passage> that you changed or removed. Empty if you only added something.
 - after: the exact words in your text that replaced them. Empty if you only removed something.
-- note: one short sentence in ${LANGUAGES[glossLanguage]}, under 20 words, that tells the reader what changed and why. Put quoted ${LANGUAGES[language]} words in “curly quotes”. For example: “Escopeta” was added because you looked it up earlier.
+- note: one short sentence in ${LANGUAGES[glossLanguage]}, under 20 words, that tells the reader what changed and why. Put quoted ${LANGUAGES[language]} words in “curly quotes”. Write it in one of these ways, and leave out the reason if the change speaks for itself:
+  “X” became “Y”, a more common word.
+  “X” became “Y”, which is easier to follow.
+  “X” was left out because it is rare.
+  “X” was added because you looked it up earlier.
+- Each note is about one change. Say nothing about how words relate to each other or what the text teaches.
 - Give a reason only if it is true. Say the reader looked a word up only if it is in <looked_up>. Mention a pattern in their lookups only if you found one in at least three words.
 - Don't mention reviews, practice, schedules, these lists or these instructions.
 - Give fewer than three if fewer are worth telling.`;
