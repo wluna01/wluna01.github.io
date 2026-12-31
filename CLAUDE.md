@@ -45,7 +45,7 @@ Put a rule in one of these files, not in a page. If a fix is needed on one artic
 ## Homepage cards
 
 - A card has a short category label ("NLP", "Webinar"), a title, one sentence, and its links in `.card-links`.
-- The title is plain text, never a link, so every card works the same way.
+- Put the more compelling link first. The title (`.card-title`) goes to the same place, on every card.
 - Links are lowercase and start with a verb: "read the article", "see the original paper", "see the demo", "watch the webinar".
 - A page can stay live without a card. Don't add or remove cards unless asked.
 
