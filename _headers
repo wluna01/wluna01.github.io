@@ -1,0 +1,4 @@
+# Cloudflare only. Its copy of the site is for the GRALE demo, so search engines
+# should list the one on GitHub Pages instead.
+/*
+  X-Robots-Tag: noindex
