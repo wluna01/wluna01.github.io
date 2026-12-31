@@ -19,9 +19,9 @@ main.paper .paper-cover { width: min(100%, 460px); margin-inline: auto; clip-pat
 
 .footnote sup { line-height: 0; }
 .footnote button {
-  padding: .25em .3em;
-  min-width: 24px;
-  min-height: 24px;
+  position: relative;
+  margin-inline: 1px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--rust);
@@ -29,6 +29,16 @@ main.paper .paper-cover { width: min(100%, 460px); margin-inline: auto; clip-pat
   line-height: 1;
   text-decoration: underline;
   text-underline-offset: .15em;
+}
+/* Keeps a 24px click target without pushing the surrounding text apart. */
+.footnote button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 .footnote [popover] {
   position: fixed;
