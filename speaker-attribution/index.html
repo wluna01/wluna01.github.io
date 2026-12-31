@@ -33,21 +33,25 @@
 <p>There are multiple frameworks for evaluating the uniqueness of vocabulary in a text corpus. Two were chosen to serve as heuristics for this research–Yule’s K and Simpson’s D.</p>
 <p>Yule’s K is a calculation that estimates the variety of vocabulary in a text<span class="footnote"><sup><button type="button" popovertarget="note-1" aria-label="Reference 1">1</button></sup><span popover id="note-1" role="note"><a href="https://direct.mit.edu/coli/article/41/3/481/1519/Computational-Constancy-Measures-of-Texts-Yule-s-K">direct.mit.edu/coli/article/41/3/481/1519/Computational-Constancy-Measures-of-Texts-Yule-s-K</a></span></span>:</p>
 <p>Given:</p>
-<p>- N as the total number of words in a text</p>
-<p>- V (N) as the number of distinct words</p>
-<p>- V (m, N) as the number of words appearing m times in the text</p>
-<p>- mmax as the largest frequency of a word,</p>
+<ul class="symbols">
+<li><math><mi>N</mi></math> as the total number of words in a text</li>
+<li><math><mrow><mi>V</mi><mo>(</mo><mi>N</mi><mo>)</mo></mrow></math> as the number of distinct words</li>
+<li><math><mrow><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo></mrow></math> as the number of words appearing <math><mi>m</mi></math> times in the text</li>
+<li><math><msub><mi>m</mi><mi mathvariant="normal">max</mi></msub></math> as the largest frequency of a word</li>
+</ul>
 <p>it is defined as:</p>
 <div class="formula-display" aria-label="Yule’s K equations">
-<math display="block" aria-label="S one equals the sum over m of m times V of m and N; S two equals the sum over m of m squared times V of m and N."><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><mi>m</mi><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo><mspace width="3.5em"/><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><msup><mi>m</mi><mn>2</mn></msup><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo></mrow></math>
+<math display="block" aria-label="S one equals the sum over m of m times V of m and N; S two equals the sum over m of m squared times V of m and N."><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><mi>m</mi><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo><mspace width="2em"/><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><msup><mi>m</mi><mn>2</mn></msup><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo></mrow></math>
 <math display="block" aria-label="K equals C times the quantity S two minus S one divided by S one squared; equivalently C times the quantity negative one over N plus the sum over m of V of m and N times the square of m over N."><mrow><mi>K</mi><mo>=</mo><mi>C</mi><mfrac><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><msub><mi>S</mi><mn>1</mn></msub></mrow><msup><msub><mi>S</mi><mn>1</mn></msub><mn>2</mn></msup></mfrac><mo>=</mo><mi>C</mi><mo>[</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>+</mo><msub><mo>∑</mo><mi>m</mi></msub><mi>V</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>N</mi><mo>)</mo><msup><mrow><mo>(</mo><mfrac><mi>m</mi><mi>N</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></math>
 </div>
 <p>Simpson’s D (formally Simpson’s Diversity Index) was created as a measure of diversity within an ecological community<span class="footnote"><sup><button type="button" popovertarget="note-2" aria-label="Reference 2">2</button></sup><span popover id="note-2" role="note"><a href="https://statology.org/simpsons-diversity-index/">statology.org/simpsons-diversity-index/</a></span></span>.</p>
 <p>However, it can also be applied as a measure of variety in a text corpus. Given:</p>
-<p>- n as a vector that represents all the distinct words in the corpus</p>
-<p>- i as a particular word in the corpus</p>
-<p>- ni as the number of times word i occurs in the corpus</p>
-<p>- N as the total number of words in the corpus</p>
+<ul class="symbols">
+<li><math><mi>n</mi></math> as a vector that represents all the distinct words in the corpus</li>
+<li><math><mi>i</mi></math> as a particular word in the corpus</li>
+<li><math><msub><mi>n</mi><mi>i</mi></msub></math> as the number of times word <math><mi>i</mi></math> occurs in the corpus</li>
+<li><math><mi>N</mi></math> as the total number of words in the corpus</li>
+</ul>
 <p>it is defined as:</p>
 <div class="formula-display" aria-label="Simpson’s D equation"><math display="block" aria-label="D equals the sum over i of n sub i times n sub i minus one, divided by N times N minus one."><mrow><mi>D</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><mo>(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>/</mo><mo>[</mo><mi>N</mi><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>]</mo></mrow></math></div>
 <p>Treating the dialogue of each speaker as its own corpus, we calculate Yule’s K and Simpson’s D for each, plotting the variation:</p>

@@ -63,6 +63,10 @@ main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 6
 .research .formula-display math + math { margin-top: 2rem; }
 .research ol { padding-inline-start: 1.5rem; }
 .research li { margin-block: .7em; }
+.research .symbols { padding-inline-start: 1.5rem; }
+.research .symbols li { margin-block: .3em; }
+.research .symbols li::marker { color: var(--rust); }
+.research .symbols math { font-size: 1.08em; }
 .paper-acknowledgement { margin-top: 2rem !important; font-size: .92em; color: var(--muted, #6d5b47); }
 .paper .native-chart { width: 100%; }
 .paper .native-chart svg { display: block; width: min(100%, 720px); height: auto; margin: 0 auto; }
