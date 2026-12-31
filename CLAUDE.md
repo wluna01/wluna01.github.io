@@ -38,13 +38,15 @@ Put a rule in one of these files, not in a page. If a fix is needed on one artic
 
 ## Every page
 
+- An article based on a paper ends with a link to the PDF that says "See the original paper".
 - Include the Cloudflare analytics script before `</body>`. Copy it from the template.
 - Check the page at about 1100px and 390px wide. Nothing should scroll sideways except tables and code.
 
 ## Homepage cards
 
-- A card has a short category label ("NLP", "Webinar"), a title and one sentence.
-- With one destination, the title is the link (`.card-title`). With two, the title is plain and the links go in `.card-links`.
+- A card has a short category label ("NLP", "Webinar"), a title, one sentence, and its links in `.card-links`.
+- The title is plain text, never a link, so every card works the same way.
+- Links are lowercase and start with a verb: "read the article", "see the original paper", "see the demo", "watch the webinar".
 - A page can stay live without a card. Don't add or remove cards unless asked.
 
 ## Files that stay off the site
