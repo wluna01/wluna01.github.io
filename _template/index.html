@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Starter article. Copy this folder to a new top-level folder, then replace all the sample text. CLAUDE.md explains the rules. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Article title — Will Luna</title>
+    <meta name="description" content="One sentence on what the article asks and finds.">
+    <link rel="icon" href="../images/woodland/moon.svg">
+    <link rel="stylesheet" href="../portfolio.css">
+    <link rel="stylesheet" href="../story.css">
+    <link rel="stylesheet" href="../paper.css">
+    <script defer src="../footnotes.js"></script>
+  </head>
+  <body id="top">
+    <nav>
+      <a class="mark" href="../"><img src="../images/woodland/moon.svg" width="48" height="42" alt="">Will Luna</a>
+      <a href="../#projects">All projects</a>
+      <a href="#references">References</a>
+    </nav>
+    <main class="paper research">
+      <h1 class="paper-title">Article title</h1>
+      <!-- New artwork goes here. See _woodland.md for the style, and don't reuse another project's animal. -->
+      <!-- <img class="project-plate" src="../images/ink/NAME.svg" alt="What the drawing shows."> -->
+      <p class="paper-acknowledgement">Where the work came from, and the year.</p>
+
+      <h2>Problem statement</h2>
+      <!-- No space before a footnote. Its number touches the word or punctuation it follows. -->
+      <p>Body text with a source<span class="footnote"><sup><button type="button" popovertarget="note-1" aria-label="Reference 1">1</button></sup><span popover id="note-1" role="note"><a href="https://example.com/">Source title</a></span></span>.</p>
+
+      <h2>Methodology</h2>
+      <p>Given:</p>
+      <ul class="symbols">
+        <li><math><mi>N</mi></math> as the total number of items</li>
+        <li><math><msub><mi>n</mi><mi>i</mi></msub></math> as the number of items of type <math><mi>i</mi></math></li>
+      </ul>
+      <p>the share of each type is:</p>
+      <div class="formula-display" aria-label="Share equation">
+        <math display="block" aria-label="p sub i equals n sub i divided by N."><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>n</mi><mi>i</mi></msub><mi>N</mi></mfrac></mrow></math>
+      </div>
+
+      <h2>Results</h2>
+      <!-- An image with no title of its own. --center is the middle of the plot area, as a share of the image's width.
+           If the image already has a title, leave out the wrapper and the title: <figure><a><img></a><figcaption>…</figure>. -->
+      <figure>
+        <div class="titled-plot title-inside">
+          <p class="plot-title" style="--center: 43.5%">Sample chart title</p>
+          <a href="../speaker-attribution/figures/figure-p10-1.png"><img loading="lazy" src="../speaker-attribution/figures/figure-p10-1.png" width="640" height="480" alt="What the chart shows, in a sentence."></a>
+        </div>
+        <figcaption>Figure 1: What the chart shows, and how to read it.</figcaption>
+      </figure>
+
+      <div class="scroll"><table><caption>Table 1: Sample table</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Result</th></tr></thead>
+        <tbody><tr><td>Name</td><td>Value</td></tr></tbody>
+      </table></div>
+
+      <p><a href="paper.pdf">See the original paper</a></p>
+
+      <h2 id="references">References</h2>
+      <ol>
+        <li><a href="https://example.com/">Source title</a></li>
+      </ol>
+    </main>
+    <footer>
+      <a href="../#projects">← All projects</a>
+    </footer>
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6bf93419ca254956bd09464731cd858f"}'></script>
+  </body>
+</html>

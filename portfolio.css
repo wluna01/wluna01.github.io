@@ -120,7 +120,7 @@ img[src*="images/ink/"] {
 }
 .cover { grid-template-columns: 1fr auto; max-width: 740px; margin: auto; padding-block: 1.5rem; }
 .cover img { width: clamp(140px, 22vw, 245px); }
-.features .card-title { display: block; color: inherit; font: inherit; text-decoration: none; }
+.features .card-title { display: block; margin: 0; color: inherit; font: inherit; text-decoration: none; }
 .features .card-title:hover h2 { color: var(--rust); }
 .features article:has(.card-links) p { margin-block: .5em .3em; }
 

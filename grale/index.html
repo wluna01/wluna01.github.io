@@ -29,7 +29,7 @@
 <p>These study methods represent opposite ends of a spectrum. A student learning the word &quot;muggle&quot; could read several chapters of Harry Potter to encounter the word several times and infer its meaning through context. Or, they could use a flashcard to memorize it quickly but without the fun of experiencing the story. Where reading is generally the more enjoyable approach to learning vocabulary, flashcards are faster.</p>
 <details id="section-10-1">
 <summary>The Interest vs. Efficiency Tradeoff</summary>
-<figure><a href="figures/interest-efficiency.svg"><img loading="lazy" width="530" height="340" src="figures/interest-efficiency.svg" alt="Diagram comparing interest and efficiency for free reading, GRALE and flashcards."></a><figcaption>
+<figure><a href="figures/interest-efficiency.svg"><img loading="lazy" width="530" height="360" src="figures/interest-efficiency.svg" alt="Diagram comparing interest and efficiency for free reading, GRALE and flashcards."></a><figcaption>
 Figure 4—The premise of GRALE is that it strikes a balance between the personal motivation of a student to participate in free reading with the efficiency of flashcard-based vocabulary memorization.</figcaption></figure>
 </details>
 <p>Which begs the question: what if dynamically generated reading materials could combine the efficiency of flashcards with the engagement of reading?</p>
@@ -105,7 +105,7 @@ Figure 3—Circled words are those looked up by the user in one segment, with th
 <p>In addition, the cost of Snowflake’s LLM functions do not scale with increased adoption and should be replaced by self-hosting an open-source LLM and exposing it via an API endpoint. The dictionary should also be able to disambiguate multiple meanings of the same word depending on context.<span class="footnote"><sup><button type="button" popovertarget="note-1" aria-label="Footnote 1">1</button></sup><span popover id="note-1" role="note" aria-label="Footnote 1">After all, one can’t bank on the bank always being by the river bank.</span></span> Word boundary discrimination for scriptio continua languages such as Mandarin Chinese is also necessary before GRALE can be used to study such languages.</p>
 <p>As noted in <a href="#section-3-4">Exercise Generation</a>, SOTA models of student knowledge have far surpassed the simple SRS vocabulary model leveraged by GRALE. A Deep Knowledge Tracing model would enable the incorporation of grammar and deeper inference.<span class="footnote"><sup><button type="button" popovertarget="note-2" aria-label="Footnote 2">2</button></sup><span popover id="note-2" role="note" aria-label="Footnote 2">As a toy example, a DKT model can infer that students who know the word lion are more likely to also know the word tiger due to semantic similarity, without ever presenting the word tiger in the text itself.</span></span> Using such a knowledge model to inform the LLM stands to substantially improve how well it can tailor each passage to the student’s precise level.</p>
 <p><a href="reader.html">Explore the interactive reading example</a></p>
-<p><a href="paper.pdf">Download the paper (PDF)</a></p>
+<p><a href="paper.pdf">See the original paper</a></p>
 
 <h2 id="references">References</h2>
 <p>[1] Chang, A. C.-S., &amp; Millett, S. (2015). Improving reading rates and comprehension through audio-assisted extensive reading for beginner learners. System, 52, 91–102. <a href="https://api.semanticscholar.org/CorpusID:60160153">https://api.semanticscholar.org/CorpusID:60160153</a></p>

@@ -10,11 +10,15 @@ main .divider:not(:first-child) { margin-top: 3.2em; }
 figure {
   margin: 2em auto;
   max-width: 800px;
-  padding: 1.5em clamp(0px,3vw,42px);
+  --figure-pad: clamp(0px,3vw,42px);
+  padding: 1.5em var(--figure-pad);
   border-block: 3px double var(--line);
   background: linear-gradient(90deg,transparent,#faf3dc88,transparent);
 }
 figcaption { font: 24px/1.25 var(--title); color: var(--pine); text-wrap: balance; margin-bottom: .65em; }
+/* Figures are wider than the 660px text column, so captions are pulled back to its edges.
+   Interactive figures, which open with their caption, line up in full. */
+figure figcaption, figure:has(> figcaption:first-child) > * { margin-inline: max(-1 * var(--figure-pad), calc(50% - 330px)); }
 .note, caption { color: #5e503e; font-size: 16px; line-height: 1.45; }
 .note:last-child { margin-bottom: 0; }
 .resources, .choices { display: flex; align-items: center; justify-content: center; gap: .5em 1.4em; flex-wrap: wrap; }
@@ -52,7 +56,7 @@ mark { background: #f8df91; color: var(--ink); }
   .mark img { width: 32px; }
   footer { flex-direction: row; flex-wrap: wrap; gap: 1em; }
   footer a { font-size: 15px; }
-  figure { padding: 1.2em 0; }
+  figure { --figure-pad: 0px; padding-block: 1.2em; }
   .divider { font-size: 12px; letter-spacing: .05em; }
   th, td { padding: .5em .17em; font-size: 14px; }
   .bar { font-size: 15px; gap: .45em; }
