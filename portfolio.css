@@ -169,11 +169,6 @@ img[src*="images/ink/"] {
   .home-credentials { grid-template-columns: 1fr; gap: 1rem; }
 }
 
-/* Back to top: a mouse on a ladder. Pointing at it moves the mouse up one rung. */
-.back-to-top { position: relative; width: 76px; }
+/* Back to top: a mouse on a ladder. */
+.back-to-top { width: 50px; }
 .back-to-top img { padding: 0; mask-image: none; }
-.back-to-top .climber { position: absolute; inset: 0; transition: transform .45s ease-in-out; }
-.back-to-top:is(:hover, :focus-visible) .climber { transform: translate(5.1%, -10.69%); }
-@media (prefers-reduced-motion: reduce) {
-  .back-to-top .climber { transition: none; }
-}
