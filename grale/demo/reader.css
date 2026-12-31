@@ -1,0 +1,93 @@
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  padding-block: 2rem;
+}
+main.reader > * { max-width: none; margin-inline: 0; }
+.reader h1 { font-size: clamp(32px, 4.5vw, 50px); margin-top: .5em; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4em 1.6em; }
+.reader button { padding: .45em .9em; border: 1px solid var(--line); border-radius: 3px; }
+.reader button:hover { box-shadow: none; border-color: var(--pine); }
+.reader button:disabled { opacity: .5; cursor: default; }
+#continue { background: var(--rust); border-color: var(--rust); color: var(--paper); }
+#audio-controls { min-height: 2.7em; }
+#speed { display: flex; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 3px; background: #fff; overflow: hidden; }
+#speed label { position: relative; cursor: pointer; }
+#speed label + label { border-left: 1px solid var(--line); }
+#speed input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#speed span { display: block; padding: .3em .8em; }
+#speed input:checked + span { background: var(--rust); color: var(--paper); }
+#speed input:focus-visible + span { outline: 2px dashed currentColor; outline-offset: -4px; }
+#audio { display: inline-flex; align-items: center; gap: .55em; padding: .45em 0; border: 0; }
+#audio::before { content: ""; width: 2.6em; height: 1.4em; border-radius: 1em; border: 1px solid var(--rust); background: radial-gradient(circle at .68em 50%, var(--rust) .42em, transparent .47em) #fff; }
+#audio[aria-checked=true]::before { background: radial-gradient(circle at calc(100% - .68em) 50%, #fff .42em, transparent .47em) var(--rust); }
+.reader .compare { padding: 0; border: 0; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
+.reader .replay { padding: 0 .2em; border: 0; vertical-align: -.2em; line-height: 1; }
+.replay svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.replay .stop, .replay.playing .again { display: none; }
+.replay.playing .stop { display: inline; fill: currentColor; }
+.hint { font-style: italic; }
+#passages { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding-inline: clamp(1rem, 3vw, 2rem); margin-block: 1.4rem; }
+.passage { padding-block: 1.4rem; outline: none; }
+.passage + .passage { border-top: 1px solid var(--line); }
+.passage .text { font-size: 1.12em; line-height: 1.7; }
+.passage .text p:first-child { margin-top: 0; }
+.word { cursor: pointer; border-radius: 2px; }
+.word:hover { background: #faefe8; }
+.word[aria-pressed=true] { background: #f3d9cb; }
+.word.again[aria-pressed=true] { background: #dc9a85; }
+.side { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); display: flex; flex-direction: column; gap: 1rem; }
+.dictionary, .original { overflow: auto; padding: 1.1rem 1.2rem; border: 3px double var(--line); }
+.dictionary { min-height: 0; }
+.original { flex-shrink: 0; max-height: 65%; font-size: 16px; line-height: 1.55; }
+.original[hidden] { display: none; }
+#changes { margin-bottom: 1.2em; }
+#changes ul { margin: 0; padding-left: 1.1em; }
+#changes li + li { margin-top: .4em; }
+.original p { margin-block: 0 .7em; }
+.dictionary h2, .original h2 { font-size: 28px; margin: 0 0 .4em; }
+.dictionary h3 { font-size: 19px; margin-top: 1.4em; }
+.headword { font: 26px/1.2 var(--title); color: var(--rust); margin-bottom: .1em; }
+.dictionary p { margin-block: .35em; }
+.dictionary ul { list-style: none; margin: 0; padding: 0; font-size: 16px; }
+.dictionary li { padding-block: .2em; }
+.reader #looked-up button { padding: .15em 0; border: 0; color: var(--ink); font: bold 16px/1.4 Georgia, serif; text-align: left; }
+#looked-up button::before { content: ""; display: inline-block; width: .42em; height: .42em; margin: 0 .7em .12em .1em; border: solid var(--rust); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+#looked-up button[aria-expanded=true]::before { transform: rotate(135deg); margin-bottom: .25em; }
+.dictionary #looked-up p { margin: 0 0 .2em 1.25em; }
+.dictionary summary { font-size: 17px; }
+#known { font-size: 16px; }
+.dictionary h4 { font: 17px/1.3 var(--title); color: var(--pine); margin: .8em 0 0; }
+.dictionary #known p { margin-top: .1em; }
+.reader #reset, .reader #original-close { padding: 0; border: 0; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
+#message:empty { display: none; }
+.close { display: none; }
+/* On a phone, the word lists follow the story. Definitions and the original
+   slide up from the bottom. */
+@media (max-width: 800px) {
+  .reader { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 1.2rem; }
+  .reader:has(#definition.open, .original:not([hidden])) { padding-bottom: 60vh; }
+  .side { position: static; max-height: none; }
+  .dictionary { overflow: visible; }
+  .reader button { min-height: 44px; }
+  .reader .compare, .reader #reset, .reader #original-close, .reader #looked-up button { display: inline-flex; align-items: center; }
+  .reader .replay { min-width: 44px; vertical-align: middle; }
+  #speed span { padding-block: .55em; }
+  #definition, .original {
+    position: fixed; inset: auto 0 0; z-index: 1; overflow: auto; max-height: 45vh;
+    padding: 1rem max(1.2rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left));
+    background: var(--paper); border: 0; border-top: 3px double var(--line); box-shadow: 0 -4px 18px #352d2226;
+  }
+  .reader #original-close { position: sticky; bottom: 0; width: 100%; background: var(--paper); }
+  .original { max-height: 60vh; animation: slide-up .2s ease-out; }
+  #definition { z-index: 2; transform: translateY(110%); visibility: hidden; transition: transform .2s ease-out, visibility .2s; }
+  #definition.open { transform: none; visibility: visible; }
+  #definition .headword { padding-right: 2em; }
+  .reader .close { display: block; position: absolute; top: .4rem; right: .6rem; width: 44px; padding: 0; border: 0; font-size: 28px; line-height: 1; }
+}
+@keyframes slide-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  #definition, .original { transition: none !important; animation: none !important; }
+}
