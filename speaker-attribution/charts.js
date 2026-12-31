@@ -16,21 +16,13 @@
   }
   function scatter(title, points, legend=true, showLabels=true) {
     let inner=axes('simpsons_d','yules_k');
-    for(const [name,x,y,c] of points){const px=title==='The Lord of the Rings'?80+((x-.55)/.4)*650:80+x*650,py=title==='The Lord of the Rings'?390-(y/.03)*335:390-y*335;inner+=`<circle cx="${px}" cy="${py}" r="5" fill="${colors[c]}"/>${showLabels?`<text x="${px+7}" y="${py-3}" font-size="11" fill="#352d22">${esc(name)}</text>`:''}`;}
+    for(const [name,x,y,c] of points){const px=80+x*650,py=390-y*335;inner+=`<circle cx="${px}" cy="${py}" r="5" fill="${colors[c]}"/>${showLabels?`<text x="${px+7}" y="${py-3}" font-size="11" fill="#352d22">${esc(name)}</text>`:''}`;}
     if(legend){inner+='<g font-size="12">';media.forEach((m,i)=>{const yy=78+i*24;inner+=`<circle cx="105" cy="${yy}" r="5" fill="${colors[i]}"/><text x="118" y="${yy+4}" fill="#352d22">${esc(m)}</text>`;});inner+='</g>';}
     return shell(title,'Approximate points from the source figure; coordinates are visual estimates.',inner);
   }
   const sets={
-    heuristics:[['Downtown Abbey',.61,.11,0],['Downtown Abbey',.71,.09,0],['Downtown Abbey',.73,.10,0],['Downtown Abbey',.75,.07,0],['Downtown Abbey',.79,.10,0],['Friends',.84,1.00,1],['Friends',.845,.78,1],['Friends',.85,.67,1],['Friends',.91,.75,1],['Friends',.95,.71,1],['Friends',.97,.59,1],['Pride and Prejudice',.59,.08,2],['Pride and Prejudice',.67,.03,2],['Pride and Prejudice',.68,.04,2],['Pride and Prejudice',.75,.07,2],['Pride and Prejudice',.71,.02,2],['Pickle Rick',.00,.02,3],['Morty',.54,.05,3],['Rick',.67,.06,3],['Rick and Morty',.78,.01,3],['Rick and Morty',.83,0,3],['Rick and Morty',.86,.01,3],['Frodo',.58,.03,4],['Pippin',.62,.005,4],['Gandalf',.90,.015,4],['The Simpsons',.73,.15,5],['The Simpsons',.81,.36,5],['The Simpsons',.85,.75,5],['The Simpsons',.91,.08,5],['The Simpsons',.92,.45,5],['The Simpsons',.97,.71,5],['The Simpsons',.99,.23,5]],
-    lotr:[['Frodo',.58,.0275,0],['Sam',.66,.028,1],['Gandalf',.90,.0135,2],['Pippin',.62,.010,4],['Merry',.62,.0065,5],['Aragorn',.79,.0025,3]],
-    rickmorty:[['Pickle Rick',.00,.024,3],['Morty',.54,.048,3],['Rick',.68,.066,3],['Beth',.78,.016,3],['Jerry',.87,.009,3],['Summer',.83,.001,3]]
+    heuristics:[['Downtown Abbey',.61,.11,0],['Downtown Abbey',.71,.09,0],['Downtown Abbey',.73,.10,0],['Downtown Abbey',.75,.07,0],['Downtown Abbey',.79,.10,0],['Friends',.84,1.00,1],['Friends',.845,.78,1],['Friends',.85,.67,1],['Friends',.91,.75,1],['Friends',.95,.71,1],['Friends',.97,.59,1],['Pride and Prejudice',.59,.08,2],['Pride and Prejudice',.67,.03,2],['Pride and Prejudice',.68,.04,2],['Pride and Prejudice',.75,.07,2],['Pride and Prejudice',.71,.02,2],['Pickle Rick',.00,.02,3],['Morty',.54,.05,3],['Rick',.67,.06,3],['Rick and Morty',.78,.01,3],['Rick and Morty',.83,0,3],['Rick and Morty',.86,.01,3],['Frodo',.58,.03,4],['Pippin',.62,.005,4],['Gandalf',.90,.015,4],['The Simpsons',.73,.15,5],['The Simpsons',.81,.36,5],['The Simpsons',.85,.75,5],['The Simpsons',.91,.08,5],['The Simpsons',.92,.45,5],['The Simpsons',.97,.71,5],['The Simpsons',.99,.23,5]]
   };
-  function linePlot(title, groups) {
-    let inner=axes('Sentence length (words)','Relative density',['0','5','10','15','20','25'],['0','.2','.4','.6','.8','1.0']);
-    groups.forEach((vals,i)=>{let d=vals.map((v,j)=>`${j?'L':'M'} ${100+j*55} ${370-v*290}`).join(' ');inner+=`<path d="${d}" fill="none" stroke="${colors[i]}" stroke-width="3" opacity=".82"/>`;});
-    groups.forEach((_,i)=>{const y=74+i*20;inner+=`<circle cx="575" cy="${y}" r="5" fill="${colors[i]}"/><text x="588" y="${y+4}" font-size="12" fill="#352d22">${esc(i<6?media[i]:'')}</text>`;});
-    return shell(title,'Illustrative density curves approximated from the chart image; not the original data.',inner);
-  }
   function contour(title, labels) {
     let inner=axes('Word length','Sentence length',['1','5','10','15','20','25'],['0','5','10','15','20','25']);
     labels.forEach((_,i)=>{let x=250+(i%3)*95,y=285-Math.floor(i/3)*65;for(let k=3;k>=0;k--){inner+=`<ellipse cx="${x}" cy="${y}" rx="${27+k*11}" ry="${20+k*8}" fill="none" stroke="${colors[i%6]}" stroke-width="2" opacity=".42"/>`;}});
@@ -60,29 +52,18 @@
     if(legend){const items=[['The Simpsons',pcaMediaColors.simpsons],['Friends',pcaMediaColors.friends],['Downtown Abbey',pcaMediaColors.downtown],['The Lord of the Rings',pcaMediaColors.lotr],['Rick and Morty',pcaMediaColors.rickmorty],['Pride and Prejudice',pcaMediaColors.pride]];inner+='<rect x="95" y="62" width="205" height="142" rx="4" fill="#fffdf8" stroke="#d8cfbd"/>';items.forEach(([name,color],i)=>{const y=81+i*21;inner+=`<rect x="107" y="${y-9}" width="17" height="13" fill="${color}"/><text x="133" y="${y+2}" font-size="11" fill="#352d22">${esc(name)}</text>`;});}
     return shell(title,'Approximate PCA point positions visually traced from the original chart. The chart is an illustration, not the underlying data.',inner);
   }
-  function heatmap(){let inner='';for(let i=0;i<6;i++){inner+=`<text x="${165+i*72}" y="90" font-size="10" transform="rotate(-45 ${165+i*72} 90)" fill="#352d22">${esc(media[i])}</text><text x="140" y="${130+i*48}" text-anchor="end" font-size="11" fill="#352d22">${esc(media[i])}</text>`;for(let j=0;j<6;j++){let value=i===j?1:(.06+((i*13+j*7)%22)/100);let shade=Math.round(245-value*115);inner+=`<rect x="150" y="105" width="66" height="43" transform="translate(${j*72} ${i*48})" fill="rgb(${shade},${shade-12},${shade-30})" stroke="#fffdf8"/><text x="${183+j*72}" y="${132+i*48}" text-anchor="middle" font-size="11" fill="#352d22">${value.toFixed(2)}</text>`;}}return shell('Media cosine similarity heatmap','Illustrative similarity values because the underlying matrix was not available.',inner,'0 0 720 420');}
   const render={
     heuristics:()=>scatter('Yule’s K and Simpson’s D across media',sets.heuristics,true,false),
-    lotr:()=>scatter('The Lord of the Rings',sets.lotr,false),
-    rickmorty:()=>scatter('Rick and Morty',sets.rickmorty,false),
-    'lotr-density':()=>linePlot('The Lord of the Rings sentence-length distributions',[[.02,.25,.54,.8,.72,.44,.2,.06],[.01,.2,.48,.75,.78,.52,.24,.05],[.03,.3,.67,.9,.62,.25,.08,.02],[.02,.18,.38,.58,.52,.28,.1,.03],[.04,.32,.66,.72,.4,.16,.04,.01],[.02,.24,.49,.67,.48,.2,.06,.02]]),
-    'media-density':()=>linePlot('Sentence-length distributions across media',[[.04,.3,.69,.84,.52,.18,.04,.01],[.03,.28,.65,.8,.56,.2,.04,.01],[.02,.14,.35,.63,.86,.72,.31,.06],[.02,.16,.4,.67,.82,.6,.23,.03],[.02,.22,.5,.75,.71,.38,.12,.02],[.02,.26,.56,.8,.68,.34,.08,.01]]),
     'pride-kde':()=>contour('Pride and Prejudice stylometry contours',[0,1,2,3,4,5]),
     'friends-kde':()=>contour('Friends stylometry contours',[0,1,2,3,4,5]),
     'media-kde':()=>contour('Stylometry contours across media',[0,1,2,3,4,5]),
     'pca-labels':()=>pca('PCA of TF-IDF · Actual Media Labels',pcaActual,true),
-    'pca-clusters':()=>pca('K-Means Clustering on PCA of TF-IDF',pcaClusters),
-    similarity:heatmap
+    'pca-clusters':()=>pca('K-Means Clustering on PCA of TF-IDF',pcaClusters)
   };
   const titles={
     heuristics:'Vocabulary variety by speaker',
-    lotr:'Vocabulary variety: The Lord of the Rings',
-    rickmorty:'Vocabulary variety: Rick and Morty',
-    'lotr-density':'Sentence length: The Lord of the Rings',
-    'media-density':'Sentence length across media',
     'pca-labels':'Speakers by vocabulary, colored by media',
-    'pca-clusters':'Speakers by vocabulary, colored by cluster',
-    similarity:'Vocabulary similarity between media'
+    'pca-clusters':'Speakers by vocabulary, colored by cluster'
   };
   document.querySelectorAll('[data-chart]').forEach(el=>{const key=el.dataset.chart,fn=render[key];if(fn)el.innerHTML=(titles[key]?`<p class="chart-title">${esc(titles[key])}</p>`:'')+`<div class="chart-box">${fn()}</div>`;});
   document.querySelectorAll('.pca-point').forEach(point=>point.addEventListener('click',()=>point.classList.toggle('is-pinned')));
