@@ -84,6 +84,6 @@
     'pca-clusters':'Speakers by vocabulary, colored by cluster',
     similarity:'Vocabulary similarity between media'
   };
-  document.querySelectorAll('[data-chart]').forEach(el=>{const key=el.dataset.chart,fn=render[key];if(fn)el.innerHTML=(titles[key]?`<p class="chart-title">${esc(titles[key])}</p>`:'')+fn();});
+  document.querySelectorAll('[data-chart]').forEach(el=>{const key=el.dataset.chart,fn=render[key];if(fn)el.innerHTML=(titles[key]?`<p class="chart-title">${esc(titles[key])}</p>`:'')+`<div class="chart-box">${fn()}</div>`;});
   document.querySelectorAll('.pca-point').forEach(point=>point.addEventListener('click',()=>point.classList.toggle('is-pinned')));
 })();
