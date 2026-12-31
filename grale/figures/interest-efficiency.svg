@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 340" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 530 360" role="img" aria-labelledby="title desc">
   <title id="title">Interest and efficiency</title>
   <desc id="desc">Conceptual comparison. Free reading is high in interest, flashcards are high in efficiency, and GRALE aims for both.</desc>
   <style>
@@ -10,6 +10,7 @@
     .step, .action, .store { stroke-width: 1.4; }
   </style>
   <defs><marker id="arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="6" orient="auto"><path fill="#695743" d="M0 0 10 4 0 8 2.5 4Z"/></marker></defs>
+  <text x="301" y="10">Interest and efficiency of reading methods</text>
   <path class="edge" d="M96 277V26"/>
   <path class="edge" d="M96 277H505"/>
 <text x="50" y="154">Interest</text>

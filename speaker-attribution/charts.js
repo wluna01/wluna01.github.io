@@ -5,7 +5,7 @@
   let chartId = 0;
   function shell(title, desc, inner, view='0 0 800 460') {
     const id = `speaker-chart-${++chartId}`;
-    return `<svg viewBox="${view}" role="img" aria-labelledby="${id}-title ${id}-desc" xmlns="http://www.w3.org/2000/svg"><title id="${id}-title">${esc(title)}</title><desc id="${id}-desc">${esc(desc)}</desc><rect width="100%" height="100%" fill="#fffdf8"/>${inner}</svg>`;
+    return `<svg viewBox="${view}" role="img" aria-labelledby="${id}-title ${id}-desc" xmlns="http://www.w3.org/2000/svg"><title id="${id}-title">${esc(title)}</title><desc id="${id}-desc">${esc(desc)}</desc><rect width="100%" height="100%" fill="#fff"/><text x="405" y="45" text-anchor="middle" class="plot-title" font-size="19.7">${esc(title)}</text>${inner}</svg>`;
   }
   function axes(xLabel,yLabel, xTicks=['0.0','0.2','0.4','0.6','0.8','1.0'], yTicks=['0.0','0.2','0.4','0.6','0.8','1.0']) {
     let out='<g stroke="#d8cfbd" stroke-width="1">';
@@ -53,18 +53,13 @@
     return shell(title,'Approximate PCA point positions visually traced from the original chart. The chart is an illustration, not the underlying data.',inner);
   }
   const render={
-    heuristics:()=>scatter('Yule’s K and Simpson’s D across media',sets.heuristics,true,false),
+    heuristics:()=>scatter('Vocabulary variety by speaker',sets.heuristics,true,false),
     'pride-kde':()=>contour('Pride and Prejudice stylometry contours',[0,1,2,3,4,5]),
     'friends-kde':()=>contour('Friends stylometry contours',[0,1,2,3,4,5]),
     'media-kde':()=>contour('Stylometry contours across media',[0,1,2,3,4,5]),
-    'pca-labels':()=>pca('PCA of TF-IDF · Actual Media Labels',pcaActual,true),
-    'pca-clusters':()=>pca('K-Means Clustering on PCA of TF-IDF',pcaClusters)
+    'pca-labels':()=>pca('Speakers by vocabulary, colored by media',pcaActual,true),
+    'pca-clusters':()=>pca('Speakers by vocabulary, colored by cluster',pcaClusters)
   };
-  const titles={
-    heuristics:'Vocabulary variety by speaker',
-    'pca-labels':'Speakers by vocabulary, colored by media',
-    'pca-clusters':'Speakers by vocabulary, colored by cluster'
-  };
-  document.querySelectorAll('[data-chart]').forEach(el=>{const key=el.dataset.chart,fn=render[key];if(fn)el.innerHTML=(titles[key]?`<p class="chart-title">${esc(titles[key])}</p>`:'')+`<div class="chart-box">${fn()}</div>`;});
+  document.querySelectorAll('[data-chart]').forEach(el=>{const fn=render[el.dataset.chart];if(fn)el.innerHTML=fn();});
   document.querySelectorAll('.pca-point').forEach(point=>point.addEventListener('click',()=>point.classList.toggle('is-pinned')));
 })();

@@ -10,3 +10,5 @@ description: > # your text below (remove <br> elements if you don't need line br
     <br>BA Cognitive Science, Tufts University
   <br><a href="https://www.linkedin.com/in/willluna/" target="_blank">LinkedIn</a>
 theme: jekyll-theme-minimal
+# Notes for whoever edits the site. Folders that start with an underscore are left out already.
+exclude: [CLAUDE.md]
