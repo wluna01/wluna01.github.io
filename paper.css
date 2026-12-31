@@ -68,6 +68,7 @@ main.paper > .project-plate { width: auto; max-width: 100%; height: min(23rem, 6
 .research .symbols li::marker { color: var(--rust); }
 .research .symbols math { font-size: 1.08em; }
 .paper-acknowledgement { margin-top: 2rem !important; font-size: .92em; color: var(--muted, #6d5b47); }
+.paper .chart-title { margin: .9rem 0 .4rem; font: 1.2rem/1.3 Georgia, serif; text-align: center; text-wrap: balance; }
 .paper .native-chart { width: 100%; }
 .paper .native-chart svg { display: block; width: min(100%, 720px); height: auto; margin: 0 auto; }
 .paper .native-figure figcaption { max-width: 720px; margin-inline: auto; }

@@ -53,10 +53,9 @@
     ['Marge Simpson',.62,.05,'#e21c25'],['Lisa Simpson',.65,.02,'#e21c25'],['Homer Simpson',.77,-.03,'#e21c25'],['Bart Simpson',.75,-.075,'#e21c25'],['Moe Szyslak',.64,-.16,'#e21c25'],
     ['Phoebe',.84,-.30,'#8d079d'],['Rachel',.83,-.31,'#8d079d'],['Monica',.82,-.32,'#8d079d'],['Ross',.85,-.27,'#8d079d'],['Joey',.845,-.30,'#8d079d'],['Chandler',.86,-.28,'#8d079d']
   ];
-  function pca(title, points, legend=false, showTitle=false) {
+  function pca(title, points, legend=false) {
     let inner=axes('PC 1','PC 2',['−0.6','−0.3','0','0.3','0.6','0.9'],['−0.6','−0.3','0','0.3','0.6','0.9']);
     const px=x=>80+((x+.6)/1.5)*650, py=y=>390-((y+.6)/1.5)*335;
-    if(showTitle) inner+=`<text x="405" y="32" text-anchor="middle" font-size="19" fill="#352d22">${esc(title)}</text>`;
     points.forEach(([label,x,y,color,bold=false,dx=7,dy=-4])=>{if(!label){inner+=`<circle cx="${px(x)}" cy="${py(y)}" r="5" fill="${color}"/>`;return;}inner+=`<g class="pca-point${bold?' is-bold':''}" tabindex="0" role="button" aria-label="${esc(label)}" data-label="${esc(label)}"><circle cx="${px(x)}" cy="${py(y)}" r="7" fill="${color}"/><text class="pca-label" x="${px(x)+dx}" y="${py(y)+dy}" font-size="12"${bold?' font-weight="700"':''} fill="#352d22">${esc(label)}</text></g>`;});
     if(legend){const items=[['The Simpsons',pcaMediaColors.simpsons],['Friends',pcaMediaColors.friends],['Downtown Abbey',pcaMediaColors.downtown],['The Lord of the Rings',pcaMediaColors.lotr],['Rick and Morty',pcaMediaColors.rickmorty],['Pride and Prejudice',pcaMediaColors.pride]];inner+='<rect x="95" y="62" width="205" height="142" rx="4" fill="#fffdf8" stroke="#d8cfbd"/>';items.forEach(([name,color],i)=>{const y=81+i*21;inner+=`<rect x="107" y="${y-9}" width="17" height="13" fill="${color}"/><text x="133" y="${y+2}" font-size="11" fill="#352d22">${esc(name)}</text>`;});}
     return shell(title,'Approximate PCA point positions visually traced from the original chart. The chart is an illustration, not the underlying data.',inner);
@@ -72,9 +71,19 @@
     'friends-kde':()=>contour('Friends stylometry contours',[0,1,2,3,4,5]),
     'media-kde':()=>contour('Stylometry contours across media',[0,1,2,3,4,5]),
     'pca-labels':()=>pca('PCA of TF-IDF · Actual Media Labels',pcaActual,true),
-    'pca-clusters':()=>pca('K-Means Clustering on PCA of TF-IDF',pcaClusters,false,true),
+    'pca-clusters':()=>pca('K-Means Clustering on PCA of TF-IDF',pcaClusters),
     similarity:heatmap
   };
-  document.querySelectorAll('[data-chart]').forEach(el=>{const fn=render[el.dataset.chart];if(fn)el.innerHTML=fn();});
+  const titles={
+    heuristics:'Vocabulary variety by speaker',
+    lotr:'Vocabulary variety: The Lord of the Rings',
+    rickmorty:'Vocabulary variety: Rick and Morty',
+    'lotr-density':'Sentence length: The Lord of the Rings',
+    'media-density':'Sentence length across media',
+    'pca-labels':'Speakers by vocabulary, colored by media',
+    'pca-clusters':'Speakers by vocabulary, colored by cluster',
+    similarity:'Vocabulary similarity between media'
+  };
+  document.querySelectorAll('[data-chart]').forEach(el=>{const key=el.dataset.chart,fn=render[key];if(fn)el.innerHTML=(titles[key]?`<p class="chart-title">${esc(titles[key])}</p>`:'')+fn();});
   document.querySelectorAll('.pca-point').forEach(point=>point.addEventListener('click',()=>point.classList.toggle('is-pinned')));
 })();
